@@ -37,3 +37,18 @@ export async function atualizarCliente(id, campos) {
 export async function excluirCliente(id) {
   await api.delete(`/clientes/${id}`);
 }
+
+/** Aba "Cadastro de Clientes" do histórico: uma versão por cadastro e por alteração. */
+export async function listarVersoes() {
+  const { data: lista } = await api.get("/clientes/versoes");
+  return (Array.isArray(lista) ? lista : []).map((versao) => ({
+    id: versao.id,
+    clienteId: versao.clienteId,
+    tipo: versao.tipo === "EMPRESA" ? "empresa" : "pessoa-fisica",
+    nome: versao.nome ?? "",
+    telefone: versao.telefone ?? "",
+    descricao: versao.descricao ?? "",
+    dataCadastro: versao.dataCadastro ? String(versao.dataCadastro).slice(0, 10) : null,
+    data: versao.data,
+  }));
+}

@@ -5,6 +5,7 @@ import { modoApi } from "../services/config.js";
 import * as clientesApi from "../services/clientes.js";
 import * as categoriasApi from "../services/categorias.js";
 import * as produtosApi from "../services/produtos.js";
+import * as vendasApi from "../services/vendas.js";
 import { ErroApi } from "../services/http.js";
 import * as estoque from "../utils/estoque.js";
 import { hojeIso } from "../utils/formatadores.js";
@@ -14,13 +15,13 @@ import { hojeIso } from "../utils/formatadores.js";
  * para todas as contas. Mock em memória: recarregar a página volta aos dados
  * iniciais de src/data/.
  *
- * No modo API (VITE_API_URL) clientes, categorias e produtos vêm da API: as listas começam
- * vazias e são carregadas ao entrar; cadastrar, editar e excluir clientes e categorias passam a
- * ser assíncronos. Produtos são só de leitura: cadastrar, entrada, saída e venda funcionam em
- * memória e somem ao recarregar, porque o back ainda não tem essas rotas. As vendas e os
- * históricos de exemplo não existem no modo API (os ids deles não são os do banco).
+ * No modo API (VITE_API_URL) tudo vem da API: clientes, categorias, produtos, vendas finalizadas,
+ * entradas, saídas e os históricos de cadastro são carregados ao entrar. Cadastrar, editar e
+ * excluir clientes, categorias e produtos, e as entradas e saídas, validam no site, chamam a API
+ * e só então mudam a lista (ações assíncronas). A venda é finalizada pelo carrinho (CartContext),
+ * que entrega a venda do servidor em `incluirVendaFinalizada`.
  *
- * Cada ação devolve o resultado da função pura: { erro?, erros?, registro? }.
+ * Cada ação devolve o resultado da função pura: { erro?, erros?, registro? } (no modo API, numa Promise).
  */
 
 const StockContext = createContext(null);
@@ -43,6 +44,23 @@ function resultadoDeErroDeCategoria(erro) {
   if (erro instanceof ErroApi && ["validacao", "conflito"].includes(erro.tipo)) {
     const erros = categoriasApi.errosDosCampos(erro);
     if (Object.keys(erros).length > 0) return { erros };
+  }
+  throw erro;
+}
+
+/** Erro de uma chamada de produto → { erro, erros } do formulário; falhas de rede e do servidor são lançadas. */
+function resultadoDeErroDeProduto(erro) {
+  if (erro instanceof ErroApi && ["validacao", "conflito"].includes(erro.tipo)) {
+    const resultado = produtosApi.errosDoProduto(erro);
+    return resultado.erro || resultado.erros ? resultado : { erro: estoque.MENSAGENS_ESTOQUE.produtoIncompleto };
+  }
+  throw erro;
+}
+
+/** Erro de entrada ou saída → { erros } por campo (quantidade, justificativa); o resto é lançado. */
+function resultadoDeErroDeMovimento(erro) {
+  if (erro instanceof ErroApi && ["validacao", "conflito"].includes(erro.tipo) && Object.keys(erro.erros).length > 0) {
+    return { erros: erro.erros };
   }
   throw erro;
 }
@@ -91,15 +109,41 @@ export function StockProvider({ children }) {
     if (!modoApi) return;
     setStatus("carregando");
     try {
-      const [categorias, produtos] = await Promise.all([
-        categoriasApi.listarCategorias(),
-        produtosApi.listarProdutos(),
-      ]);
-      dadosRef.current = { ...dadosRef.current, categorias, produtos };
+      const [categorias, produtos, vendas, entradas, saidas, cadastrosProdutos, cadastrosClientes] =
+        await Promise.all([
+          categoriasApi.listarCategorias(),
+          produtosApi.listarProdutos(),
+          vendasApi.listarVendas("FINALIZADA").then((lista) => lista.map(vendasApi.vendaDaApi)),
+          produtosApi.listarMovimentacoes("ENTRADA"),
+          produtosApi.listarMovimentacoes("SAIDA"),
+          produtosApi.listarCadastros(),
+          clientesApi.listarVersoes(),
+        ]);
+      dadosRef.current = {
+        ...dadosRef.current,
+        categorias,
+        produtos,
+        vendas,
+        entradas,
+        saidas,
+        cadastrosProdutos,
+        cadastrosClientes,
+      };
       setDados(dadosRef.current);
       setStatus("pronto");
     } catch {
       setStatus("erro");
+    }
+  }, []);
+
+  // Recarrega só uma lista do histórico depois de uma ação (o servidor gera id, data e antes/depois).
+  const recarregarLista = useCallback(async (chave, buscar) => {
+    try {
+      const lista = await buscar();
+      dadosRef.current = { ...dadosRef.current, [chave]: lista };
+      setDados(dadosRef.current);
+    } catch {
+      // A ação já deu certo; a lista se acerta na próxima carga.
     }
   }, []);
 
@@ -182,6 +226,79 @@ export function StockProvider({ children }) {
     [aplicar],
   );
 
+  // Produtos e estoque pela API: validam no site com as mesmas regras do mock, chamam a API e só então
+  // atualizam a lista; o histórico (cadastro, entradas, saídas) é recarregado do servidor.
+  const acoesProdutosApi = useMemo(
+    () => ({
+      cadastrarProduto: async (entrada) => {
+        const { campos, erro, erros } = estoque.montarProduto(entrada, true, dadosRef.current);
+        if (erro || erros) return { erro, erros };
+        try {
+          const salvo = await produtosApi.criarProduto(campos, entrada.quantidade);
+          const resultado = aplicar((d) => ({ dados: { ...d, produtos: [...d.produtos, salvo] }, registro: salvo }));
+          recarregarLista("cadastrosProdutos", produtosApi.listarCadastros);
+          return resultado;
+        } catch (falha) {
+          return resultadoDeErroDeProduto(falha);
+        }
+      },
+      editarProduto: async (id, entrada) => {
+        const { campos, erro, erros } = estoque.montarProduto(entrada, false, dadosRef.current, id);
+        if (erro || erros) return { erro, erros };
+        try {
+          const salvo = await produtosApi.atualizarProduto(id, campos);
+          return aplicar((d) => ({
+            dados: { ...d, produtos: d.produtos.map((produto) => (produto.id === id ? salvo : produto)) },
+          }));
+        } catch (falha) {
+          return resultadoDeErroDeProduto(falha);
+        }
+      },
+      excluirProduto: async (id) => {
+        await produtosApi.excluirProduto(id);
+        return aplicar((d) => ({ dados: { ...d, produtos: d.produtos.filter((produto) => produto.id !== id) } }));
+      },
+      registrarEntrada: async (id, quantidade) => {
+        const conferido = estoque.registrarEntrada(dadosRef.current, id, quantidade, hojeIso());
+        if (conferido.erro) return { erro: conferido.erro };
+        try {
+          const salvo = await produtosApi.registrarEntrada(id, quantidade);
+          aplicar((d) => ({ dados: { ...d, produtos: d.produtos.map((produto) => (produto.id === id ? salvo : produto)) } }));
+          await recarregarLista("entradas", () => produtosApi.listarMovimentacoes("ENTRADA"));
+          return {};
+        } catch (falha) {
+          return resultadoDeErroDeMovimento(falha);
+        }
+      },
+      registrarSaida: async (id, quantidade, justificativa) => {
+        const conferido = estoque.registrarSaida(dadosRef.current, id, quantidade, justificativa, hojeIso());
+        if (conferido.erros) return { erros: conferido.erros };
+        try {
+          const salvo = await produtosApi.registrarSaida(id, quantidade, justificativa.trim());
+          aplicar((d) => ({ dados: { ...d, produtos: d.produtos.map((produto) => (produto.id === id ? salvo : produto)) } }));
+          await recarregarLista("saidas", () => produtosApi.listarMovimentacoes("SAIDA"));
+          return {};
+        } catch (falha) {
+          return resultadoDeErroDeMovimento(falha);
+        }
+      },
+      // Venda finalizada pelo servidor: entra no histórico e o estoque dos itens baixa aqui também.
+      incluirVendaFinalizada: (venda) =>
+        aplicar((d) => ({
+          dados: {
+            ...d,
+            vendas: [...d.vendas, venda],
+            produtos: d.produtos.map((produto) => {
+              const vendido = venda.itens.find((item) => item.produtoId === produto.id);
+              return vendido ? { ...produto, quantidade: produto.quantidade - vendido.quantidade } : produto;
+            }),
+          },
+          registro: venda,
+        })),
+    }),
+    [aplicar, recarregarLista],
+  );
+
   const acoes = useMemo(
     () => ({
       cadastrarProduto: (entrada) => aplicar((d) => estoque.cadastrarProduto(d, entrada, hojeIso())),
@@ -198,9 +315,9 @@ export function StockProvider({ children }) {
       criarCategoria: (entrada) => aplicar((d) => estoque.criarCategoria(d, entrada)),
       editarCategoria: (id, entrada) => aplicar((d) => estoque.editarCategoria(d, id, entrada)),
       excluirCategoria: (id) => aplicar((d) => estoque.excluirCategoria(d, id)),
-      ...(modoApi ? { ...acoesClientesApi, ...acoesCategoriasApi } : {}),
+      ...(modoApi ? { ...acoesClientesApi, ...acoesCategoriasApi, ...acoesProdutosApi } : {}),
     }),
-    [aplicar, acoesClientesApi, acoesCategoriasApi],
+    [aplicar, acoesClientesApi, acoesCategoriasApi, acoesProdutosApi],
   );
 
   // Leitura dos dados mais recentes (útil para quem precisa calcular antes de agir).

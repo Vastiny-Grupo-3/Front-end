@@ -89,7 +89,7 @@ function validarCodigos(brutos, dados, produtoId) {
  *   erros → `codigos` (uma mensagem por posição) e/ou a faixa própria inválida (mensagens por nível: bom, medio, ruim, critico).
  * `faixaPropria` vazia (null) significa "usar a faixa da categoria".
  */
-function montarProduto(entrada, exigirQuantidade, dados, produtoId) {
+export function montarProduto(entrada, exigirQuantidade, dados, produtoId) {
   const codigos = validarCodigos(entrada.codigos, dados, produtoId);
   const campos = {
     codigos: codigos.lista,

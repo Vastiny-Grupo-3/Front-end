@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import PageHeader from "../../components/PageHeader/PageHeader.jsx";
@@ -29,6 +29,8 @@ export default function Carrinho() {
   const [revisando, setRevisando] = useState(false);
   const [erro, setErro] = useState("");
   const [vendaFinalizada, setVendaFinalizada] = useState(null);
+  // No modo API a finalização espera o servidor: evita um segundo clique enquanto isso.
+  const finalizando = useRef(false);
 
   // A pesquisa do cabeçalho filtra os itens do carrinho pelo nome do produto.
   const termo = normalizar(pesquisa);
@@ -43,8 +45,11 @@ export default function Carrinho() {
     setRevisando(true);
   }
 
-  function finalizar() {
-    const resultado = finalizarCompra();
+  async function finalizar() {
+    if (finalizando.current) return;
+    finalizando.current = true;
+    const resultado = await finalizarCompra();
+    finalizando.current = false;
     if (resultado.erro) {
       setErro(resultado.erro);
       return;
