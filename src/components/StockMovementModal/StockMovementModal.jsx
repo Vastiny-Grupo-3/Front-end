@@ -8,6 +8,8 @@ import { useStock } from "../../context/StockContext.jsx";
 import { formatarMoeda } from "../../utils/formatadores.js";
 import "./StockMovementModal.css";
 
+const ERRO_SALVAR = "Não conseguimos salvar. Verifique sua conexão e tente novamente.";
+
 const TEXTOS = {
   entrada: { titulo: "Adicionar Quantidade", passo: "Adicionar" },
   saida: { titulo: "Diminuir Quantidade", passo: "Diminuir" },
@@ -23,6 +25,8 @@ export default function StockMovementModal({ tipo, produto, aoFechar }) {
   const [quantidade, setQuantidade] = useState(1);
   const [justificativa, setJustificativa] = useState("");
   const [erros, setErros] = useState({});
+  const [erroGeral, setErroGeral] = useState("");
+  const [enviando, setEnviando] = useState(false);
   const justificativaRef = useRef(null);
   const textos = TEXTOS[tipo];
   const saida = tipo === "saida";
@@ -32,15 +36,27 @@ export default function StockMovementModal({ tipo, produto, aoFechar }) {
     setQuantidade(1);
     setJustificativa("");
     setErros({});
+    setErroGeral("");
   }, [produto]);
 
   const atual = produto?.quantidade ?? 0;
   const final = saida ? atual - quantidade : atual + quantidade;
 
-  function confirmar() {
-    const resultado = saida
-      ? registrarSaida(produto.id, quantidade, justificativa)
-      : registrarEntrada(produto.id, quantidade);
+  async function confirmar() {
+    if (enviando) return;
+    setEnviando(true);
+    setErroGeral("");
+    let resultado;
+    try {
+      resultado = await (saida
+        ? registrarSaida(produto.id, quantidade, justificativa)
+        : registrarEntrada(produto.id, quantidade));
+    } catch {
+      setEnviando(false);
+      setErroGeral(ERRO_SALVAR);
+      return;
+    }
+    setEnviando(false);
     const novosErros = resultado.erros ?? (resultado.erro ? { quantidade: resultado.erro } : null);
     if (novosErros) {
       setErros(novosErros);
@@ -59,12 +75,15 @@ export default function StockMovementModal({ tipo, produto, aoFechar }) {
       aberto={Boolean(produto)}
       aoFechar={aoFechar}
       titulo={textos.titulo}
+      erro={erroGeral}
       rodape={
         <>
           <Button variante="secundario" onClick={aoFechar}>
             Cancelar
           </Button>
-          <Button onClick={confirmar}>Confirmar</Button>
+          <Button onClick={confirmar} carregando={enviando}>
+            Confirmar
+          </Button>
         </>
       }
     >

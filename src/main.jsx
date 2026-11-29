@@ -15,13 +15,13 @@ createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <AcessibilidadeProvider>
         <AuthProvider>
-          <StockProvider>
-            <CartProvider>
-              <ToastProvider>
+          <ToastProvider>
+            <StockProvider>
+              <CartProvider>
                 <App />
-              </ToastProvider>
-            </CartProvider>
-          </StockProvider>
+              </CartProvider>
+            </StockProvider>
+          </ToastProvider>
         </AuthProvider>
       </AcessibilidadeProvider>
     </BrowserRouter>

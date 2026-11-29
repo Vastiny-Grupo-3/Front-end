@@ -3,7 +3,7 @@
 Documento para quem implementa o back-end (repositório `Back-end`, Spring Boot). O front já está pronto para falar com a API deste contrato; o que não existir no back continua funcionando com dados de exemplo (mocks).
 
 - **Modo mock (padrão):** sem a variável `VITE_API_URL`, o site usa os dados de `src/data/` e as contas de `src/data/contas.js`.
-- **Modo API:** com `VITE_API_URL` (veja `.env.example`), o login, as contas, os clientes, as categorias e a lista de produtos passam a usar a API. Vendas, estoque e histórico não têm rotas no back ainda: no modo API o histórico começa vazio e cadastrar produto, entrada, saída e venda funcionam só em memória (somem ao recarregar).
+- **Modo API:** com `VITE_API_URL` (veja `.env.example`), o site inteiro usa a API: login, contas, clientes, categorias, produtos (cadastro, edição e foto), entrada e saída de estoque, carrinho e vendas, histórico e dashboard.
 
 ## O que foi validado no back-end atual
 
@@ -100,7 +100,7 @@ O site já envia `descricao`. Se o back ainda não a guardar, o site a mantém s
 
 `nome` é único sem diferenciar maiúsculas (`409 { erros: { nome } }`). A faixa tem de ser `bom ≥ medio ≥ ruim ≥ critico ≥ 0`; os erros por campo vêm como `criterios.bom`, `criterios.medio` e `criterios.ruim`, e o site os mostra no campo `bom`, `medio` ou `ruim`. O site valida nome repetido e faixa antes de enviar.
 
-### Produtos (ligados no site, somente leitura)
+### Produtos: lista (ligada no site)
 
 `GET /produtos` devolve só os produtos ativos, por ordem de `descricao`:
 
@@ -127,16 +127,86 @@ O site mostra `descricao` como o nome do produto. O estado (Bom, Médio, Ruim, C
 
 ```json
 {
-  "kpis": { "vendasNoPeriodo": 63, "faturamento": 6320.65, "lucro": 3310.65, "precoMedio": 100.33 },
-  "categorias": [ { "categoria": "Lâmpadas", "faturado": 2437.30 } ],
-  "topProdutos": [ { "codigo": "SQ-003", "nome": "Soquete Pingo T10 Universal", "categoria": "Soquetes", "qtdVendida": 51, "faturado": 288.15, "lucro": 226.95 } ],
-  "estoque": { "bom": 7, "medio": 5, "ruim": 4, "critico": 4, "precisamReposicao": 8 }
+  "kpis": { "vendasNoPeriodo": 63, "faturamento": 5886.03, "lucro": 2876.03, "precoMedio": 93.43 },
+  "categorias": [ { "categoria": "Lâmpadas", "faturado": 2254.90 } ],
+  "topProdutos": [ { "codigo": "SQ-003", "nome": "Soquete Pingo T10 Universal", "categoria": "Soquetes", "qtdVendida": 51, "faturado": 275.69, "lucro": 214.49 } ],
+  "estoque": { "bom": 6, "medio": 6, "ruim": 5, "critico": 3, "precisamReposicao": 8 }
 }
 ```
 
 `categorias` (opcional, lista de ids) filtra `kpis` e `topProdutos`; a lista `categorias` (até 6, por faturamento) e o `estoque` não usam o filtro. O site calcula os contadores e a tabela da aba Estoque com `GET /produtos` e `GET /categorias`, e não usa o campo `estoque`.
 
-Os demais contratos (estoque, vendas, histórico, imagens) estão em `docs/planejamento-back-end.md`.
+### Produtos: cadastro, edição e exclusão (ligados no site)
+
+| Rota | Corpo | Resposta |
+| --- | --- | --- |
+| `POST /produtos` | `{ descricao, codigos, categoriaId, imagem?, valorCompra, precoEmpresa, precoConsumidor, quantidade, faixaPropria? }` | `201` produto |
+| `PUT /produtos/{id}` | o mesmo, sem `quantidade` (ignorada) | `200` produto |
+| `DELETE /produtos/{id}` | | `204` |
+| `GET /produtos/cadastros` | | `200 [ { id, produtoId, nome, categoria, quantidadeInicial, valor, lucro, data } ]` |
+
+- Erros `400` por campo: `descricao`, `codigos` (1 a 4, nenhum vazio), `categoriaId` ("Categoria não encontrada."), `valorCompra`/`precoEmpresa`/`precoConsumidor` (≥ 0, 2 casas), `quantidade` (inteiro ≥ 0), `imagem` (só `/uploads/produtos/...`), `faixaPropria.bom|medio|ruim|critico`.
+- `409 { erros: { codigos: "Este código já está em uso." } }` se um código se repete no produto ou em qualquer das 4 colunas de outro produto ativo, sem diferenciar maiúsculas.
+- `faixaPropria: null` = usa a faixa da categoria. Excluir apaga o produto se ele nunca teve movimentação nem venda; senão só desativa. Nos dois casos ele some de `GET /produtos` e os códigos ficam livres.
+
+### Imagens (prontas no back)
+
+`POST /imagens`, multipart com o campo `arquivo` (JPG, PNG ou WebP, até 2 MB) → `201 { "url": "/uploads/produtos/<uuid>.png" }`. Erros `400 { erros: { arquivo } }`: "Envie uma imagem.", "Escolha uma imagem JPG, PNG ou WebP." e "A imagem deve ter no máximo 2 MB.". `GET /uploads/**` não pede token.
+
+### Estoque (ligado no site)
+
+| Rota | Corpo | Resposta |
+| --- | --- | --- |
+| `POST /produtos/{id}/entradas` | `{ quantidade }` | `200` produto com o estoque novo |
+| `POST /produtos/{id}/saidas` | `{ quantidade, justificativa }` | `200` produto |
+| `GET /movimentacoes?tipo=ENTRADA\|SAIDA` | | `200 [ { id, tipo, produtoId, nome, categoria, quantidadeAntes, quantidadeDepois, quantidade, justificativa, data, dataHora } ]` (mais recentes primeiro) |
+
+`400` em `quantidade` ("Informe uma quantidade maior que zero.") e `justificativa` ("Informe uma justificativa.", só na saída), juntos no mesmo corpo; `409` em `quantidade` ("A quantidade não pode ser maior que o estoque disponível."); `404` produto inexistente ou inativo.
+
+### Vendas e carrinho (ligados no site)
+
+O carrinho é uma venda `ABERTA`. Todas as rotas devolvem a venda inteira:
+
+```json
+{
+  "id": 70, "numero": 64, "status": "FINALIZADA",
+  "dataCriacao": "2026-11-29T12:50:00", "data": "2026-11-29T12:52:10",
+  "clienteId": 1, "clienteNome": "Eduardo Ribeiro", "clienteTipo": "PESSOA_FISICA",
+  "itens": [
+    { "produtoId": 10, "codigo": "CH-002", "nome": "Chicote Relé 4 Pinos 40A", "categoriaId": 1, "categoria": "Chicotes",
+      "imagem": null, "estoqueDisponivel": 18, "quantidade": 2, "tipoPreco": "PESSOA_FISICA",
+      "precoUnitario": 24.90, "custoUnitario": 11.00, "lucroUnitario": 13.90,
+      "desconto": 0.00, "valorLinha": 49.80, "total": 49.80, "lucro": 27.80 }
+  ],
+  "subtotal": 49.80, "descontos": 0.00, "valor": 49.80, "lucro": 27.80, "quantidadeProdutos": 2
+}
+```
+
+| Rota | Corpo | Resposta |
+| --- | --- | --- |
+| `GET /vendas?status=ABERTA\|FINALIZADA` (sem `status`: todas) | | `200 [ venda ]` |
+| `GET /vendas/{id}` | | `200` venda |
+| `POST /vendas` | `{ clienteId? }` | `201` venda aberta |
+| `PUT /vendas/{id}` | `{ clienteId }` ou `{ clienteId: null }` | `200` (não reprecifica os itens) |
+| `DELETE /vendas/{id}` | | `204` (só carrinho aberto) |
+| `POST /vendas/{id}/itens` | `{ produtoId }` | `201` (item entra com quantidade 1) |
+| `PUT /vendas/{id}/itens/{produtoId}` | `{ quantidade?, desconto? }` | `200` |
+| `DELETE /vendas/{id}/itens/{produtoId}` | | `200` |
+| `POST /vendas/{id}/finalizar` | | `200` venda `FINALIZADA` com `numero` |
+
+- **Preço:** escolhido ao adicionar o item: cliente `EMPRESA` paga `precoEmpresa`; pessoa física e venda sem cliente, `precoConsumidor`. O item guarda preço, custo, código, nome e categoria da época.
+- **Item:** já no carrinho `409 { erros: { produtoId } }`; produto sem estoque `409`; quantidade `< 1` `400`, acima do estoque `409`; desconto negativo ou maior que o valor da linha `400`; se a quantidade cair, o desconto é reduzido ao valor da linha.
+- **Finalizar:** carrinho vazio `409 { erros: { itens } }`; falta de estoque `409 { erros: { itens: "Estoque insuficiente para: Nome (disponível: N)." } }` e nada é baixado; numa transação baixa o estoque e dá o próximo número (sem repetir, mesmo com duas finalizações ao mesmo tempo).
+- Venda `FINALIZADA` responde `409 { erros: { status } }` a qualquer alteração.
+
+### Histórico (ligado no site)
+
+- Vendas: `GET /vendas?status=FINALIZADA`.
+- Clientes: `GET /historico/clientes` → `[ { clienteId, nome, quantidadeVendas, valorTotal, lucroTotal, ultimaCompra } ]`.
+- Entrada e Saída: `GET /movimentacoes?tipo=...`.
+- Cadastro de Produtos: `GET /produtos/cadastros`. Cadastro de Clientes: `GET /clientes/versoes`.
+
+O dashboard passou a contar só vendas `FINALIZADA` pela data de finalização, com desconto, e o nível de estoque respeita a faixa própria do produto.
 
 ### Erros
 
@@ -151,8 +221,7 @@ Os demais contratos (estoque, vendas, histórico, imagens) estão em `docs/plane
 
 - **Descrição e histórico de alterações do cliente:** a descrição é enviada, mas não volta enquanto o back não a guardar. A aba "Alteração de Clientes" precisa de uma tabela de versões (`cliente_versao`, em `docs/modelagem-dados.md`); no modo API ela começa vazia.
 - **"Esqueceu sua senha?":** hoje o site gera o código no próprio navegador, o que não é seguro com back real. No modo API o link some. Para ligar, o back precisa de `POST /auth/esqueci-senha` (envia código ou link por e-mail) e `POST /auth/redefinir-senha` (valida o código no servidor e troca a senha).
-- **Compras do cliente:** vendas, estoque e histórico não existem na API. A coluna "Qtd. Compras" dos clientes da API fica zerada até existirem vendas na API.
-- **Cadastro de produto e imagem:** `POST/PUT/DELETE /produtos` e `POST /imagens` ainda não existem no back. No modo API, cadastrar ou editar produto, entrada, saída e venda funcionam só em memória, e enviar uma imagem nova falha.
+- **Excluir produto:** a rota existe e o site tem a ação, mas nenhuma tela oferece o botão (a especificação não traz exclusão de produto).
 
 ## Roteiro de teste do back (curl)
 

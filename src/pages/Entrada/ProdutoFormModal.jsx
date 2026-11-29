@@ -20,6 +20,7 @@ const VAZIO = {
   quantidade: "",
 };
 const FAIXA_VAZIA = { bom: "", medio: "", ruim: "", critico: "" };
+const ERRO_SALVAR = "Não conseguimos salvar. Verifique sua conexão e tente novamente.";
 
 function paraNumero(texto) {
   const valor = lerDecimal(texto);
@@ -52,6 +53,7 @@ export default function ProdutoFormModal({ aberto, produto, aoFechar }) {
   const [errosCodigos, setErrosCodigos] = useState([]);
   const [erroImagem, setErroImagem] = useState("");
   const [enviandoImagem, setEnviandoImagem] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const [invalidos, setInvalidos] = useState([]);
   const refs = {
@@ -165,9 +167,9 @@ export default function ProdutoFormModal({ aberto, produto, aoFechar }) {
   const lucroConsumidor = compra != null && consumidor != null ? calcularLucro(consumidor, compra) : null;
   const lucroEmpresa = compra != null && empresa != null ? calcularLucro(empresa, compra) : null;
 
-  function confirmar(evento) {
+  async function confirmar(evento) {
     evento.preventDefault();
-    if (enviandoImagem) return;
+    if (enviandoImagem || salvando) return;
     const quantidade = valores.quantidade === "" ? null : Number(valores.quantidade);
     const entrada = {
       imagem: valores.imagem,
@@ -180,7 +182,17 @@ export default function ProdutoFormModal({ aberto, produto, aoFechar }) {
       quantidade,
       faixaPropria: faixaModo === "propria" ? faixa : null,
     };
-    const resultado = editando ? editarProduto(produto.id, entrada) : cadastrarProduto(entrada);
+    setSalvando(true);
+    let resultado;
+    try {
+      resultado = await (editando ? editarProduto(produto.id, entrada) : cadastrarProduto(entrada));
+    } catch {
+      setSalvando(false);
+      setErro(ERRO_SALVAR);
+      return;
+    } finally {
+      setSalvando(false);
+    }
     if (!resultado.erro && !resultado.erros) {
       aoFechar();
       return;
@@ -224,7 +236,7 @@ export default function ProdutoFormModal({ aberto, produto, aoFechar }) {
           <Button variante="secundario" onClick={aoFechar}>
             Cancelar
           </Button>
-          <Button type="submit" form={idFormulario} carregando={enviandoImagem}>
+          <Button type="submit" form={idFormulario} carregando={enviandoImagem || salvando}>
             {editando ? "Editar" : "Cadastrar"}
           </Button>
         </>
