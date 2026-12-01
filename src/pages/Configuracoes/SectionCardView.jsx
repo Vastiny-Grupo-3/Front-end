@@ -1,5 +1,5 @@
 /** Cartão de seção das Configurações: título, subtítulo e ação no cabeçalho. */
-export default function SectionCard({ id, titulo, subtitulo, acao, perigo = false, children }) {
+export default function SectionCardView({ id, titulo, subtitulo, acao, perigo = false, children }) {
   return (
     <section className={`secao ${perigo ? "secao--perigo" : ""}`.trim()} aria-labelledby={id}>
       <div className="secao__cabecalho">

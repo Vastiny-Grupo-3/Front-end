@@ -1,17 +1,17 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell/AppShell.jsx";
-import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute.jsx";
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRouteView.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
-import Login from "./pages/Login/Login.jsx";
+import Login from "./pages/Login/LoginView.jsx";
 import Catalogo from "./pages/Catalogo/CatalogoView.jsx";
 import Carrinho from "./pages/Carrinho/CarrinhoView.jsx";
 import Clientes from "./pages/Clientes/ClientesView.jsx";
 import Historico from "./pages/Historico/HistoricoView.jsx";
 import HistoricoAba from "./pages/Historico/HistoricoAbaView.jsx";
-import Dashboard from "./pages/Dashboard/Dashboard.jsx";
+import Dashboard from "./pages/Dashboard/DashboardView.jsx";
 import Entrada from "./pages/Entrada/EntradaView.jsx";
 import Saida from "./pages/Saida/SaidaView.jsx";
-import Configuracoes from "./pages/Configuracoes/Configuracoes.jsx";
+import Configuracoes from "./pages/Configuracoes/ConfiguracoesView.jsx";
 
 /* Com sessão aberta, o Login leva direto ao Catálogo. */
 function RotaLogin() {

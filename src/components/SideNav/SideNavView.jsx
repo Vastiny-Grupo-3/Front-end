@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -10,7 +10,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
-import { useAuth } from "../../context/AuthContext.jsx";
+import { useSideNavViewModel } from "./SideNavViewModel.js";
 import "./SideNav.css";
 
 /* Em TL02 e TL03 (fluxo de venda) o item ativo é "Catálogo". */
@@ -55,11 +55,6 @@ const ITENS_BASE = [
   },
 ];
 
-function inicialDe(nome) {
-  const letra = nome?.trim()?.[0];
-  return letra ? letra.toLocaleUpperCase("pt-BR") : "?";
-}
-
 function Item({ item, caminho, aoNavegar }) {
   const ativo = item.ativo(caminho);
   const Icone = item.icone;
@@ -79,16 +74,10 @@ function Item({ item, caminho, aoNavegar }) {
 }
 
 /** Navegação lateral: saudação, itens, grupo "Operações" e "Sair" no rodapé. */
-export default function SideNav({ id, aoNavegar }) {
-  const { usuario, sair } = useAuth();
+export default function SideNavView({ id, aoNavegar }) {
+  const vm = useSideNavViewModel();
   const { pathname } = useLocation();
-  const navegar = useNavigate();
   const idOperacoes = `menu-operacoes-${useId()}`;
-
-  function encerrarSessao() {
-    sair();
-    navegar("/login", { replace: true });
-  }
 
   return (
     <nav id={id} className="menu" aria-label="Menu principal">
@@ -98,11 +87,11 @@ export default function SideNav({ id, aoNavegar }) {
 
       <div className="menu__usuario">
         <span className="menu__avatar" aria-hidden="true">
-          {inicialDe(usuario?.nome)}
+          {vm.inicial}
         </span>
         <div className="menu__saudacao">
           <p className="menu__saudacao-linha">Bem-vindo!</p>
-          <p className="menu__nome">{usuario?.nome}</p>
+          <p className="menu__nome">{vm.nome}</p>
         </div>
       </div>
 
@@ -126,7 +115,7 @@ export default function SideNav({ id, aoNavegar }) {
       </ul>
 
       <div className="menu__rodape">
-        <button type="button" className="menu__item menu__sair" onClick={encerrarSessao}>
+        <button type="button" className="menu__item menu__sair" onClick={vm.encerrarSessao}>
           <LogOut className="menu__icone" aria-hidden="true" focusable="false" />
           <span>Sair</span>
         </button>

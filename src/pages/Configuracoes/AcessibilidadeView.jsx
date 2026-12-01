@@ -1,9 +1,9 @@
-import SectionCard from "./SectionCard.jsx";
-import { useAcessibilidade } from "../../context/AcessibilidadeContext.jsx";
+import SectionCard from "./SectionCardView.jsx";
+import { useAcessibilidadeViewModel } from "./AcessibilidadeViewModel.js";
 
 /** Preferência de daltonismo: formas e paleta em todo o sistema. */
-export default function Acessibilidade() {
-  const { daltonismo, setDaltonismo } = useAcessibilidade();
+export default function AcessibilidadeView() {
+  const vm = useAcessibilidadeViewModel();
 
   return (
     <SectionCard
@@ -21,9 +21,9 @@ export default function Acessibilidade() {
         </span>
         <input
           type="checkbox"
-          checked={daltonismo}
+          checked={vm.daltonismo}
           aria-describedby="ajuda-daltonismo"
-          onChange={(evento) => setDaltonismo(evento.target.checked)}
+          onChange={(evento) => vm.mudarDaltonismo(evento.target.checked)}
         />
       </label>
     </SectionCard>
