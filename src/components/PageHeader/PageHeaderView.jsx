@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { ShoppingCart } from "lucide-react";
 import Button from "../Button/Button.jsx";
 import SearchField from "../SearchField/SearchField.jsx";
-import { useCart } from "../../context/CartContext.jsx";
+import { usePageHeaderViewModel } from "./PageHeaderViewModel.js";
 import "./PageHeader.css";
 
 /**
@@ -14,8 +14,8 @@ import "./PageHeader.css";
  *   `ativo` preenche o ícone na tela do Carrinho.
  * acao: botão de ação principal (nó React).
  */
-export default function PageHeader({ titulo, subtitulo, pesquisa, carrinho, acao }) {
-  const { abrirModal } = useCart();
+export default function PageHeaderView({ titulo, subtitulo, pesquisa, carrinho, acao }) {
+  const vm = usePageHeaderViewModel();
   useEffect(() => {
     document.title = `${titulo} | Vastiny`;
   }, [titulo]);
@@ -46,7 +46,7 @@ export default function PageHeader({ titulo, subtitulo, pesquisa, carrinho, acao
               icone={ShoppingCart}
               aria-label="Carrinho"
               aria-current={carrinho.ativo ? "page" : undefined}
-              onClick={abrirModal}
+              onClick={vm.abrirCarrinho}
             />
           )}
           {acao}

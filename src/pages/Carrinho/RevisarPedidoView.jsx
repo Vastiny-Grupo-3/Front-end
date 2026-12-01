@@ -8,7 +8,7 @@ import "./RevisarPedidoModal.css";
  * Revisão do pedido antes de concluir a venda.
  * itens: linhas já calculadas do carrinho atual.
  */
-export default function RevisarPedidoModal({ aberto, cliente, itens, resumo, erro, aoVoltar, aoFinalizar }) {
+export default function RevisarPedidoView({ aberto, cliente, itens, resumo, erro, aoVoltar, aoFinalizar }) {
   return (
     <Modal
       aberto={aberto}

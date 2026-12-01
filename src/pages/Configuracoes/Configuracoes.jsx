@@ -1,5 +1,5 @@
 import { useState } from "react";
-import PageHeader from "../../components/PageHeader/PageHeader.jsx";
+import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
 import DadosConta from "./DadosConta.jsx";
 import Categorias from "./Categorias.jsx";
 import Acessibilidade from "./Acessibilidade.jsx";

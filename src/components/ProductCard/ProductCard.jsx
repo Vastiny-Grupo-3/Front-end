@@ -2,8 +2,7 @@ import { useId } from "react";
 import { Package } from "lucide-react";
 import Button from "../Button/Button.jsx";
 import Stepper from "../Stepper/Stepper.jsx";
-import { enderecoDaImagem } from "../../services/imagens.js";
-import { formatarMoeda } from "../../utils/formatadores.js";
+import { enderecoDaImagem, formatarMoeda } from "../../utils/formatadores.js";
 import "./ProductCard.css";
 
 /**

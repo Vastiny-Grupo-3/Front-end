@@ -1,7 +1,7 @@
 import { useState } from "react";
-import PageHeader from "../../components/PageHeader/PageHeader.jsx";
+import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
 import Button from "../../components/Button/Button.jsx";
-import ProductBrowser from "../../components/ProductBrowser/ProductBrowser.jsx";
+import ProductBrowser from "../../components/ProductBrowser/ProductBrowserView.jsx";
 import StockMovementModal from "../../components/StockMovementModal/StockMovementModal.jsx";
 import ProdutoFormModal from "./ProdutoFormModal.jsx";
 import "./Entrada.css";

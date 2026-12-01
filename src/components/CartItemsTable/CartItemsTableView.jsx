@@ -5,22 +5,18 @@ import Stepper from "../Stepper/Stepper.jsx";
 import MoneyPercentField from "../MoneyPercentField/MoneyPercentField.jsx";
 import Button from "../Button/Button.jsx";
 import ProductCell from "../ProductCell/ProductCell.jsx";
-import { useCart } from "../../context/CartContext.jsx";
-import { useStock } from "../../context/StockContext.jsx";
-import { nomeCategoria } from "../../utils/estoque.js";
 import { formatarMoeda } from "../../utils/formatadores.js";
+import { useCartItemsTableViewModel } from "./CartItemsTableViewModel.js";
 import "./CartItemsTable.css";
-
-const VAZIO = "Este carrinho está vazio. Adicione produtos pelo catálogo.";
 
 /**
  * Itens do carrinho atual (TL02 e TL03): quantidade limitada ao estoque,
  * desconto em R$ e % vinculados, total do item e lixeira.
  * `itens` permite mostrar só parte dos itens (pesquisa da TL03).
  */
-export default function CartItemsTable({ itens }) {
-  const stock = useStock();
-  const { itens: todos, alterarQuantidade, alterarDesconto, removerProduto } = useCart();
+export default function CartItemsTableView({ itens }) {
+  const vm = useCartItemsTableViewModel({ itens });
+  const { linhas } = vm;
   const conteinerRef = useRef(null);
   const indiceRemovido = useRef(null);
 
@@ -35,14 +31,8 @@ export default function CartItemsTable({ itens }) {
 
   function remover(linha) {
     indiceRemovido.current = linhas.findIndex((atual) => atual.produtoId === linha.produtoId);
-    removerProduto(linha.produtoId);
+    vm.remover(linha);
   }
-
-  const linhas = (itens ?? todos).map((item) => ({
-    ...item,
-    id: item.produtoId,
-    posicao: todos.indexOf(item) + 1,
-  }));
 
   const colunas = [
     { chave: "posicao", titulo: "#" },
@@ -60,7 +50,7 @@ export default function CartItemsTable({ itens }) {
     {
       chave: "categoria",
       titulo: "Categoria",
-      renderizar: (linha) => nomeCategoria(stock, linha.produto.categoriaId),
+      renderizar: (linha) => linha.categoria,
     },
     {
       chave: "quantidade",
@@ -73,7 +63,7 @@ export default function CartItemsTable({ itens }) {
           valor={linha.quantidade}
           min={1}
           max={linha.produto.quantidade}
-          aoMudar={(quantidade) => alterarQuantidade(linha.produtoId, quantidade)}
+          aoMudar={(quantidade) => vm.alterarQuantidade(linha, quantidade)}
         />
       ),
     },
@@ -92,7 +82,7 @@ export default function CartItemsTable({ itens }) {
           rotuloOculto
           valorLinha={linha.valorLinha}
           desconto={linha.desconto}
-          aoMudar={(desconto) => alterarDesconto(linha.produtoId, desconto)}
+          aoMudar={(desconto) => vm.alterarDesconto(linha, desconto)}
         />
       ),
     },
@@ -124,7 +114,7 @@ export default function CartItemsTable({ itens }) {
         legenda="Itens do carrinho"
         colunas={colunas}
         linhas={linhas}
-        mensagemVazio={VAZIO}
+        mensagemVazio={vm.mensagemVazio}
       />
     </div>
   );

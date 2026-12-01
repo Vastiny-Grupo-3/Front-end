@@ -1,4 +1,3 @@
-import { API_URL, modoApi } from "./config.js";
 import { api } from "./http.js";
 
 /*
@@ -30,11 +29,4 @@ export async function enviarImagem(arquivo) {
   const { data: resposta } = await api.post("/imagens", dados);
   if (typeof resposta?.url !== "string" || !resposta.url) throw new Error("Resposta sem o endereço da imagem.");
   return resposta.url;
-}
-
-/** Endereço para usar em `<img src>`: endereços do servidor ganham o `VITE_API_URL` na frente. */
-export function enderecoDaImagem(url) {
-  if (!url) return "";
-  if (/^(data:|blob:|https?:)/.test(url)) return url;
-  return modoApi ? `${API_URL}${url.startsWith("/") ? url : `/${url}`}` : url;
 }

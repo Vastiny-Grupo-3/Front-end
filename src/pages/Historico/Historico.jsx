@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import PageHeader from "../../components/PageHeader/PageHeader.jsx";
+import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
 import Tabs from "../../components/Tabs/Tabs.jsx";
 import { ABAS_HISTORICO } from "./abasHistorico.js";
 

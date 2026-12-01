@@ -1,6 +1,6 @@
 import { useState } from "react";
-import PageHeader from "../../components/PageHeader/PageHeader.jsx";
-import ProductBrowser from "../../components/ProductBrowser/ProductBrowser.jsx";
+import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
+import ProductBrowser from "../../components/ProductBrowser/ProductBrowserView.jsx";
 import StockMovementModal from "../../components/StockMovementModal/StockMovementModal.jsx";
 
 /** TL14 Saída: dar baixa no estoque com justificativa (motivos que não são venda). */

@@ -1,22 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import Button from "../Button/Button.jsx";
 import FilterModal from "../FilterModal/FilterModal.jsx";
 import FilterChips from "../FilterChips/FilterChips.jsx";
 import ProductCard from "../ProductCard/ProductCard.jsx";
 import EmptyState from "../EmptyState/EmptyState.jsx";
-import { useStock } from "../../context/StockContext.jsx";
-import {
-  FILTROS_PADRAO,
-  MENSAGENS_FILTROS,
-  filtrarProdutos,
-  listarFiltrosAtivos,
-  temFiltrosAtivos,
-} from "../../utils/filtros.js";
-import { nomeCategoria } from "../../utils/estoque.js";
+import { useProductBrowserViewModel } from "./ProductBrowserViewModel.js";
 import "./ProductBrowser.css";
 
-const ERRO_CARREGAR = "Não conseguimos carregar os produtos. Verifique sua conexão e tente novamente.";
 const CARDS_ESQUELETO = 6;
 
 /**
@@ -29,7 +20,7 @@ const CARDS_ESQUELETO = 6;
  * mostrarCarrinho / estaNoCarrinho: seção "Carrinho" do filtro (só Catálogo)
  * mostrarReposicao: opção "Precisam de reposição" (Entrada e Saída)
  */
-export default function ProductBrowser({
+export default function ProductBrowserView({
   pesquisa,
   variante,
   propsDoCard,
@@ -37,20 +28,11 @@ export default function ProductBrowser({
   estaNoCarrinho,
   mostrarReposicao = false,
 }) {
-  const stock = useStock();
-  const { produtos, categorias, status, recarregar } = stock;
-  const [filtros, setFiltros] = useState(FILTROS_PADRAO);
-  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const vm = useProductBrowserViewModel({ pesquisa, estaNoCarrinho });
   const botaoFiltrosRef = useRef(null);
 
-  const visiveis = useMemo(
-    () => filtrarProdutos(produtos, { pesquisa, filtros, estaNoCarrinho }),
-    [produtos, pesquisa, filtros, estaNoCarrinho],
-  );
-  const etiquetas = listarFiltrosAtivos(filtros, categorias);
-
   function conteudo() {
-    if (status === "carregando") {
+    if (vm.status === "carregando") {
       return (
         <div className="produtos__grade" aria-busy="true">
           {Array.from({ length: CARDS_ESQUELETO }, (_, indice) => (
@@ -59,32 +41,26 @@ export default function ProductBrowser({
         </div>
       );
     }
-    if (status === "erro") {
+    if (vm.status === "erro") {
       return (
-        <EmptyState mensagem={ERRO_CARREGAR}>
-          <Button variante="secundario" onClick={recarregar}>
+        <EmptyState mensagem={vm.erroCarregar}>
+          <Button variante="secundario" onClick={vm.recarregar}>
             Tentar novamente
           </Button>
         </EmptyState>
       );
     }
-    if (visiveis.length === 0) {
+    if (vm.visiveis.length === 0) {
       return (
-        <EmptyState
-          mensagem={
-            temFiltrosAtivos(filtros)
-              ? MENSAGENS_FILTROS.semResultadoFiltros
-              : MENSAGENS_FILTROS.semResultadoPesquisa
-          }
-        />
+        <EmptyState mensagem={vm.mensagemVazio} />
       );
     }
     return (
       <ul className="produtos__grade">
-        {visiveis.map((produto) => (
+        {vm.visiveis.map((produto) => (
           <li key={produto.id}>
             <ProductCard
-              produto={{ ...produto, categoria: nomeCategoria(stock, produto.categoriaId) }}
+              produto={produto}
               variante={variante}
               {...propsDoCard(produto)}
             />
@@ -101,21 +77,21 @@ export default function ProductBrowser({
           ref={botaoFiltrosRef}
           variante="secundario"
           icone={SlidersHorizontal}
-          onClick={() => setFiltrosAbertos(true)}
+          onClick={vm.abrirFiltros}
         >
           Filtros
         </Button>
-        <FilterChips etiquetas={etiquetas} aoRemover={setFiltros} focoAoEsvaziar={botaoFiltrosRef} />
+        <FilterChips etiquetas={vm.etiquetas} aoRemover={vm.aplicarFiltros} focoAoEsvaziar={botaoFiltrosRef} />
       </div>
 
       {conteudo()}
 
       <FilterModal
-        aberto={filtrosAbertos}
-        aoFechar={() => setFiltrosAbertos(false)}
-        filtros={filtros}
-        aoAplicar={setFiltros}
-        categorias={categorias}
+        aberto={vm.filtrosAbertos}
+        aoFechar={vm.fecharFiltros}
+        filtros={vm.filtros}
+        aoAplicar={vm.aplicarFiltros}
+        categorias={vm.categorias}
         mostrarCarrinho={mostrarCarrinho}
         mostrarReposicao={mostrarReposicao}
       />

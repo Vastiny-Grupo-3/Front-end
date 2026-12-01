@@ -1,19 +1,12 @@
-import { useNavigate } from "react-router-dom";
 import { Paperclip } from "lucide-react";
 import Modal from "../../components/Modal/Modal.jsx";
 import Button from "../../components/Button/Button.jsx";
-import { rotuloDoTipoCliente } from "../../utils/estoque.js";
 import { formatarData, formatarId } from "../../utils/formatadores.js";
+import { useClienteDetalhesViewModel } from "./ClienteDetalhesViewModel.js";
 
 /** TL05 — "Detalhes": todas as informações do cliente, com "X", "Fechar" e Esc. */
-export default function ClienteDetalhesModal({ cliente, aoFechar }) {
-  const navegar = useNavigate();
-
-  function irParaHistorico() {
-    const clienteId = cliente?.id;
-    aoFechar();
-    navegar("/historico/clientes", { state: { clienteId } });
-  }
+export default function ClienteDetalhesView({ cliente, aoFechar }) {
+  const vm = useClienteDetalhesViewModel({ cliente, aoFechar });
   return (
     <Modal
       aberto={Boolean(cliente)}
@@ -48,7 +41,7 @@ export default function ClienteDetalhesModal({ cliente, aoFechar }) {
             </div>
             <div>
               <dt>Tipo de cliente</dt>
-              <dd>{rotuloDoTipoCliente(cliente.tipo)}</dd>
+              <dd>{vm.rotuloTipo}</dd>
             </div>
             <div>
               <dt>Dt. Cadastro</dt>
@@ -63,7 +56,7 @@ export default function ClienteDetalhesModal({ cliente, aoFechar }) {
                   className="botao--leve cliente-detalhes__historico"
                   icone={Paperclip}
                   aria-label={`Ver histórico de compras de ${cliente.nome}`}
-                  onClick={irParaHistorico}
+                  onClick={vm.irParaHistorico}
                 />
               </dd>
             </div>

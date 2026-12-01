@@ -5,7 +5,8 @@ import TextField from "../../components/TextField/TextField.jsx";
 import SelectField from "../../components/SelectField/SelectField.jsx";
 import { useStock } from "../../context/StockContext.jsx";
 import { CAMPOS_FAIXA, MAXIMO_CODIGOS, calcularLucro, textoCriterios } from "../../utils/estoque.js";
-import { MENSAGENS_IMAGEM, TIPOS_IMAGEM, enderecoDaImagem, enviarImagem, validarImagem } from "../../services/imagens.js";
+import { MENSAGENS_IMAGEM, TIPOS_IMAGEM, enviarImagem, validarImagem } from "../../services/imagens.js";
+import { enderecoDaImagem } from "../../utils/formatadores.js";
 import { modoApi } from "../../services/config.js";
 import { formatarDecimal, formatarMoeda, lerDecimal } from "../../utils/formatadores.js";
 

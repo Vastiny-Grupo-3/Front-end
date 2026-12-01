@@ -10,7 +10,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import PageHeader from "../../components/PageHeader/PageHeader.jsx";
+import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
 import Tabs from "../../components/Tabs/Tabs.jsx";
 import Button from "../../components/Button/Button.jsx";
 import StatCard from "../../components/StatCard/StatCard.jsx";
