@@ -1,4 +1,4 @@
-import { enderecoDaImagem } from "../../services/imagens.js";
+import { enderecoDaImagem } from "../../utils/formatadores.js";
 import "./ProductCell.css";
 
 /** Célula "Produto" das tabelas: miniatura (decorativa) + nome + código. */

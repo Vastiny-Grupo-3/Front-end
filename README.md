@@ -52,15 +52,30 @@ src/
 ├── components/   Componentes reutilizáveis (um por pasta, com .jsx e .css)
 ├── context/      Estado global: AuthContext, StockContext, CartContext, ToastContext
 ├── data/         Dados mockados (produtos, categorias, clientes, vendas, movimentações, cadastros, contas)
-├── pages/        Uma pasta por tela, com os modais específicos dela
+├── pages/        Uma pasta por tela (MVVM), com os modais específicos dela
+├── services/     Acesso à API com axios (instância em http.js)
 ├── styles/       tokens.css (design tokens) e global.css (reset, foco, utilitários)
-├── utils/        Regras de negócio em funções puras (carrinho, estoque, filtros, dashboard, contas, formatadores)
+├── utils/        Regras de negócio em funções puras (carrinho, estoque, filtros, dashboard, contas, imagens, formatadores)
 ├── App.jsx       Rotas
 └── main.jsx      Providers e estilos globais
 docs/             Especificação de design, wireframes e plano de etapas
 ```
 
-As regras (totais do carrinho, lucro, validações, filtros, indicadores do Dashboard) ficam em `src/utils/` como funções puras. Os contextos só guardam o estado e chamam essas funções, o que facilita ligar o back-end depois sem mexer nas telas.
+### Arquitetura MVVM
+
+Cada pasta de tela tem o seu conjunto, por exemplo `pages/Clientes/`:
+
+```
+ClientesModel.js       useClientesModel()      fala com o banco (API ou mocks), pelos contextos e por src/services/
+ClientesViewModel.js   useClientesViewModel()  estado da tela e regras de negócio (validações, filtros, cálculos)
+ClientesView.jsx       ClientesView            só desenha a tela e chama o ViewModel
+```
+
+- **Model:** é o único ponto da pasta que lê e grava dados. Os contextos (`StockContext`, `CartContext`, `AuthContext`) guardam o estado comum entre telas e chamam a API ou os mocks.
+- **ViewModel:** recebe os dados do Model, guarda o estado da tela e aplica as regras com as funções puras de `src/utils/`. Não importa contexto de dados nem serviço.
+- **View:** recebe tudo pronto do ViewModel. Importa só componentes, ícones, CSS e `utils/formatadores.js`.
+
+Os modais de uma pasta têm o seu próprio ViewModel e View (por exemplo `ClienteFormViewModel.js` e `ClienteFormView.jsx`) e usam o Model da pasta. Os componentes de `src/components/` que leem dados (carrinho, grade de produtos, filtros, menu) seguem o mesmo padrão; os que só desenham (`Button`, `Modal`, `DataTable`, gráficos) continuam como um arquivo só.
 
 ## Como trocar os tokens de design
 

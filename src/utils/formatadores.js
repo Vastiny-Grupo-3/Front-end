@@ -1,3 +1,5 @@
+import { API_URL, modoApi } from "../services/config.js";
+
 const formatoMoeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -61,4 +63,11 @@ export function hojeIso() {
   const mes = String(agora.getMonth() + 1).padStart(2, "0");
   const dia = String(agora.getDate()).padStart(2, "0");
   return `${agora.getFullYear()}-${mes}-${dia}`;
+}
+
+/** Endereço para usar em `<img src>`: endereços do servidor ganham o `VITE_API_URL` na frente. */
+export function enderecoDaImagem(url) {
+  if (!url) return "";
+  if (/^(data:|blob:|https?:)/.test(url)) return url;
+  return modoApi ? `${API_URL}${url.startsWith("/") ? url : `/${url}`}` : url;
 }
