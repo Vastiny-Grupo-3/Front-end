@@ -10,7 +10,7 @@ const VAZIO = "Nenhum registro por aqui ainda.";
 /**
  * Tabela de histórico (as seis abas), no contêiner com a cor da aba,
  * com o botão "…" que abre o painel de detalhes.
- * aba: configuração de abasHistorico.js
+ * aba: configuração de pages/Historico/HistoricoViewModel.js
  */
 export default function HistoryTable({ aba, linhas, estado = "padrao", aoTentarNovamente, linhaInicial = null }) {
   const base = useId();

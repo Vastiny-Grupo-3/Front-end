@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { resumirVendasPorCliente } from "../../utils/estoque.js";
 import {
   arredondar,
@@ -8,8 +10,8 @@ import {
 } from "../../utils/formatadores.js";
 
 /*
- * Configuração das seis abas do Histórico (TL06–TL11), usada por um único
- * componente de tabela. Cada aba define:
+ * ViewModel do Histórico (TL06–TL11). Aqui ficam a configuração das seis abas,
+ * usada por um único componente de tabela, a pesquisa e a troca de aba. Cada aba define:
  *   linhas(dados)      → registros exibidos
  *   colunas            → colunas da tabela (copy oficial)
  *   identificador(l)   → texto da linha que descreve o botão "…"
@@ -299,4 +301,27 @@ export function pesquisarNaAba(aba, linhas, pesquisa) {
   const termo = normalizar(pesquisa);
   if (!termo) return linhas;
   return linhas.filter((linha) => normalizar(aba.textoPesquisa(linha)).includes(termo));
+}
+
+/** ViewModel da tela: pesquisa do cabeçalho, aba ativa (sub-rota) e cliente vindo da lista de clientes. */
+export function useHistoricoViewModel() {
+  const { pathname, state } = useLocation();
+  const navegar = useNavigate();
+  const [pesquisa, setPesquisa] = useState("");
+  const clienteId = state?.clienteId ?? null;
+
+  // O id vem da lista de clientes e só serve para abrir o detalhe uma vez.
+  useEffect(() => {
+    if (clienteId == null) return;
+    navegar(pathname, { replace: true, state: null });
+  }, [clienteId, navegar, pathname]);
+
+  const abaAtiva =
+    ABAS_HISTORICO.find((aba) => aba.caminho === pathname.replace(/\/$/, ""))?.id ?? "vendas";
+
+  function mudarAba(id) {
+    navegar(ABAS_HISTORICO.find((aba) => aba.id === id).caminho);
+  }
+
+  return { pesquisa, setPesquisa, abas: ABAS_HISTORICO, abaAtiva, mudarAba, contextoDaAba: { pesquisa, clienteId } };
 }

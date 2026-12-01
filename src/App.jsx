@@ -6,11 +6,11 @@ import Login from "./pages/Login/Login.jsx";
 import Catalogo from "./pages/Catalogo/CatalogoView.jsx";
 import Carrinho from "./pages/Carrinho/CarrinhoView.jsx";
 import Clientes from "./pages/Clientes/ClientesView.jsx";
-import Historico from "./pages/Historico/Historico.jsx";
-import HistoricoAba from "./pages/Historico/HistoricoAba.jsx";
+import Historico from "./pages/Historico/HistoricoView.jsx";
+import HistoricoAba from "./pages/Historico/HistoricoAbaView.jsx";
 import Dashboard from "./pages/Dashboard/Dashboard.jsx";
-import Entrada from "./pages/Entrada/Entrada.jsx";
-import Saida from "./pages/Saida/Saida.jsx";
+import Entrada from "./pages/Entrada/EntradaView.jsx";
+import Saida from "./pages/Saida/SaidaView.jsx";
 import Configuracoes from "./pages/Configuracoes/Configuracoes.jsx";
 
 /* Com sessão aberta, o Login leva direto ao Catálogo. */

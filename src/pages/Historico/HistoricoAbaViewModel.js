@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
-import HistoryTable from "../../components/HistoryTable/HistoryTable.jsx";
-import { useStock } from "../../context/StockContext.jsx";
 import { resumirVendasPorCliente } from "../../utils/estoque.js";
-import { ABAS_HISTORICO, pesquisarNaAba } from "./abasHistorico.js";
+import { useHistoricoModel } from "./HistoricoModel.js";
+import { ABAS_HISTORICO, pesquisarNaAba } from "./HistoricoViewModel.js";
 
 /** Linha do Histórico de Clientes para abrir o detalhe, mesmo sem compras. */
 function linhaDoCliente(dados, clienteId) {
@@ -22,9 +21,9 @@ function linhaDoCliente(dados, clienteId) {
   };
 }
 
-/** Conteúdo de uma aba do Histórico, filtrado pela pesquisa do cabeçalho. */
-export default function HistoricoAba({ id }) {
-  const dados = useStock();
+/** ViewModel de uma aba do Histórico: linhas da aba filtradas pela pesquisa do cabeçalho. */
+export function useHistoricoAbaViewModel({ id }) {
+  const dados = useHistoricoModel();
   const { pesquisa, clienteId } = useOutletContext();
   const aba = ABAS_HISTORICO.find((item) => item.id === id);
   const linhas = pesquisarNaAba(aba, aba.linhas(dados), pesquisa);
@@ -32,15 +31,12 @@ export default function HistoricoAba({ id }) {
     if (aba.id !== "clientes" || clienteId == null) return null;
     return linhaDoCliente(dados, clienteId);
   }, [aba.id, clienteId, dados]);
-  const estado = dados.status === "carregando" || dados.status === "erro" ? dados.status : "padrao";
 
-  return (
-    <HistoryTable
-      aba={aba}
-      linhas={linhas}
-      estado={estado}
-      aoTentarNovamente={dados.recarregar}
-      linhaInicial={linhaInicial}
-    />
-  );
+  return {
+    aba,
+    linhas,
+    estado: dados.status === "carregando" || dados.status === "erro" ? dados.status : "padrao",
+    recarregar: dados.recarregar,
+    linhaInicial,
+  };
 }

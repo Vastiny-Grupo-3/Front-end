@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import Button from "../Button/Button.jsx";
-import FilterModal from "../FilterModal/FilterModal.jsx";
+import FilterModal from "../FilterModal/FilterModalView.jsx";
 import FilterChips from "../FilterChips/FilterChips.jsx";
 import ProductCard from "../ProductCard/ProductCard.jsx";
 import EmptyState from "../EmptyState/EmptyState.jsx";
