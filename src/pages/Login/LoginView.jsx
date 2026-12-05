@@ -8,7 +8,7 @@ import "./Login.css";
 
 const AJUDA_SENHA = "A senha deve atender aos requisitos de segurança definidos pelo sistema.";
 
-/** TL18 Login: cartão central com e-mail, senha e "Entrar". Sucesso leva ao Catálogo. */
+/** TL18 Login: cartão central com e-mail, senha e "Entrar". Sucesso leva ao Início. */
 export default function LoginView() {
   const refs = {
     email: useRef(null),

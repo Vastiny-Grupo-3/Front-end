@@ -46,16 +46,36 @@ function mostrarPainel(id) {
 }
 
 const colunasMaisVendidos = [
-  { chave: "posicao", titulo: "#" },
+  { chave: "posicao", titulo: "#", ordenavel: true },
   {
     chave: "produto",
     titulo: "Produto",
+    ordenavel: true,
+    valorOrdenacao: (linha) => linha.nome,
     renderizar: (linha) => <ProductCell nome={linha.nome} codigo={linha.codigo} imagem={linha.imagem} />,
   },
-  { chave: "categoria", titulo: "Categoria", renderizar: (linha) => linha.categoriaNome },
-  { chave: "quantidade", titulo: "Qtd. Vendidas" },
-  { chave: "faturado", titulo: "Faturado", renderizar: (l) => formatarMoeda(l.faturado) },
-  { chave: "lucro", titulo: "Lucro", renderizar: (l) => formatarMoeda(l.lucro) },
+  {
+    chave: "categoria",
+    titulo: "Categoria",
+    ordenavel: true,
+    valorOrdenacao: (linha) => linha.categoriaNome,
+    renderizar: (linha) => linha.categoriaNome,
+  },
+  { chave: "quantidade", titulo: "Qtd. Vendidas", ordenavel: true, primeiraDirecao: "desc" },
+  {
+    chave: "faturado",
+    titulo: "Faturado",
+    ordenavel: true,
+    primeiraDirecao: "desc",
+    renderizar: (linha) => formatarMoeda(linha.faturado),
+  },
+  {
+    chave: "lucro",
+    titulo: "Lucro",
+    ordenavel: true,
+    primeiraDirecao: "desc",
+    renderizar: (linha) => formatarMoeda(linha.lucro),
+  },
 ];
 
 const colunasEstoque = [
@@ -98,6 +118,32 @@ const colunasEstoque = [
     renderizar: (linha) => (linha.estado ? <StatusBadge estado={linha.estado} /> : "—"),
   },
 ];
+
+const DICA_LUCRO =
+  "Lucro bruto: soma do que foi cobrado nas vendas, menos o custo dos produtos e os descontos.";
+
+const DICA_PRECO_MEDIO =
+  "Faturamento do período dividido pelo número de vendas. É o valor médio de cada venda, já com os descontos.";
+
+const DICA_CUSTO =
+  "Dinheiro já gasto para comprar o que ainda está na prateleira: quantidade de cada produto vezes o valor de compra.";
+
+function DicaReposicao({ produtos }) {
+  if (produtos.length === 0) return "Nenhum produto está com estoque Ruim ou Crítico.";
+  return (
+    <>
+      <p className="indicador__dica-titulo">Estoque Ruim ou Crítico</p>
+      <ul className="indicador__dica-lista">
+        {produtos.map((produto) => (
+          <li key={produto.id}>
+            {produto.nome}
+            <span className="indicador__dica-estado">{produto.estado}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 /** TL12 Dashboard: indicadores, vendas por categoria e produto, e estoque. */
 export default function DashboardView() {
@@ -168,12 +214,14 @@ export default function DashboardView() {
               <StatCard
                 rotulo="Lucro no período"
                 valor={formatarMoeda(vm.indicadores.lucro)}
+                dica={DICA_LUCRO}
                 icone={TrendingUp}
                 estado={vm.estadoIndicador}
               />
               <StatCard
                 rotulo="Preço médio das vendas"
                 valor={vm.indicadores.precoMedio != null ? formatarMoeda(vm.indicadores.precoMedio) : null}
+                dica={DICA_PRECO_MEDIO}
                 icone={Receipt}
                 estado={vm.estadoPrecoMedio}
               />
@@ -214,6 +262,7 @@ export default function DashboardView() {
                     colunas={colunasMaisVendidos}
                     linhas={vm.maisVendidos}
                     mensagemVazio={vm.mensagemVazioMaisVendidos}
+                    ordemInicial={{ chave: "quantidade", direcao: "desc" }}
                   />,
                   { vazio: vm.semVendasNoPeriodo },
                 )}
@@ -232,12 +281,14 @@ export default function DashboardView() {
               <StatCard
                 rotulo="Precisam de reposição"
                 valor={vm.estoqueResumo.reposicao}
+                dica={<DicaReposicao produtos={vm.estoqueResumo.produtosReposicao} />}
                 icone={AlertTriangle}
                 estado={vm.estadoIndicadorEstoque}
               />
               <StatCard
                 rotulo="Custo em estoque"
                 valor={formatarMoeda(vm.estoqueResumo.custo)}
+                dica={DICA_CUSTO}
                 icone={Wallet}
                 estado={vm.estadoIndicadorEstoque}
               />

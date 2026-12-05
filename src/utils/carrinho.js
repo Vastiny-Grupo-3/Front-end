@@ -5,8 +5,9 @@ import { arredondar, formatarId } from "./formatadores.js";
  * devolvem cópias novas. Valores em reais, arredondados para centavos.
  *
  * carrinho: { id, nome, clienteId, itens: [{ produtoId, quantidade, desconto, tipoPreco, precoUnitario, custoUnitario }] }
- * O preço, o custo e o tipo de preço do item são gravados quando ele entra no carrinho (preço da época):
- * mudar o preço do produto depois não muda o item, e trocar o cliente do carrinho também não.
+ * O preço, o custo e o tipo de preço do item são gravados quando ele entra no carrinho.
+ * Mudar o preço do produto depois não muda o item. Trocar o cliente atualiza o preço de venda
+ * dos itens para o preço desse cliente; o custo gravado continua o da entrada.
  * `desconto` é sempre em reais; o percentual é derivado do valor da linha.
  */
 
@@ -71,7 +72,8 @@ export function removerItem(carrinho, produtoId) {
 
 /**
  * Altera a quantidade (mínimo 1, máximo o estoque do produto).
- * Se o desconto ficar maior que o novo valor da linha, ele é reduzido ao valor da linha.
+ * O desconto informado fica guardado. Se passar do novo valor da linha, a cobrança
+ * usa só até esse valor (`calcularItem`) e o desconto volta quando a linha couber de novo.
  * Retorna { carrinho, erro }.
  */
 export function alterarQuantidade(carrinho, produto, quantidade) {
@@ -81,14 +83,11 @@ export function alterarQuantidade(carrinho, produto, quantidade) {
   const atual = encontrarItem(carrinho, produto.id);
   if (!atual) return { carrinho, erro: null };
   const novaQuantidade = Math.max(1, Math.floor(quantidade));
-  const valorLinha = arredondar(novaQuantidade * atual.precoUnitario);
   return {
     carrinho: {
       ...carrinho,
       itens: carrinho.itens.map((item) =>
-        item.produtoId === produto.id
-          ? { ...item, quantidade: novaQuantidade, desconto: Math.min(item.desconto, valorLinha) }
-          : item,
+        item.produtoId === produto.id ? { ...item, quantidade: novaQuantidade } : item,
       ),
     },
     erro: null,
@@ -114,19 +113,43 @@ export function alterarDesconto(carrinho, produto, desconto) {
   };
 }
 
-export function definirCliente(carrinho, clienteId) {
-  return { ...carrinho, clienteId: clienteId ?? null };
+/**
+ * Troca o cliente e atualiza o preço de cada item já no carrinho para o preço desse cliente.
+ * Sem cliente, os itens passam ao preço de pessoa física. O custo gravado no item não muda.
+ * O desconto informado permanece. Se ficar maior que o novo valor da linha, a cobrança
+ * usa só até esse valor e o desconto volta quando o preço couber de novo.
+ * Item cujo produto não existe mais fica como está.
+ */
+export function definirCliente(carrinho, clienteId, { cliente = null, produtos = [] } = {}) {
+  const id = clienteId ?? null;
+  const clienteEfetivo = id == null ? null : cliente;
+  const itens = carrinho.itens.map((item) => {
+    const produto = produtos.find((atual) => atual.id === item.produtoId);
+    if (!produto) return item;
+    return { ...item, ...precoParaCliente(produto, clienteEfetivo) };
+  });
+  return { ...carrinho, clienteId: id, itens };
 }
 
-/** Valores de uma linha, pelo preço gravado no item: valor da linha, desconto (R$ e %) e total. */
+/**
+ * Desconto cobrado na linha: o valor informado, limitado ao valor da linha.
+ * O que passa disso continua guardado no item para voltar se o preço subir.
+ */
+export function descontoAplicado(desconto, valorLinha) {
+  const informado = Number(desconto) || 0;
+  return arredondar(Math.min(Math.max(informado, 0), valorLinha));
+}
+
+/** Valores de uma linha, pelo preço gravado no item: valor da linha, desconto cobrado (R$ e %) e total. */
 export function calcularItem(item) {
   const valorLinha = arredondar(item.quantidade * item.precoUnitario);
+  const desconto = descontoAplicado(item.desconto, valorLinha);
   return {
     precoUnitario: item.precoUnitario,
     valorLinha,
-    desconto: item.desconto,
-    percentualDesconto: valorLinha > 0 ? (item.desconto / valorLinha) * 100 : 0,
-    total: arredondar(valorLinha - item.desconto),
+    desconto,
+    percentualDesconto: valorLinha > 0 ? (desconto / valorLinha) * 100 : 0,
+    total: arredondar(valorLinha - desconto),
   };
 }
 

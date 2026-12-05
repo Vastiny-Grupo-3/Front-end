@@ -55,7 +55,7 @@ export function useCarrinhoViewModel() {
   function confirmarExclusao() {
     model.excluirCarrinho(carrinhoAtual.id);
     setConfirmandoExclusao(false);
-    navegar("/");
+    navegar("/catalogo");
   }
 
   function mudarCliente(valor) {
@@ -88,7 +88,7 @@ export function useCarrinhoViewModel() {
     pedirExclusao: () => setConfirmandoExclusao(true),
     cancelarExclusao: () => setConfirmandoExclusao(false),
     confirmarExclusao,
-    irParaCatalogo: () => navegar("/"),
+    irParaCatalogo: () => navegar("/catalogo"),
     irParaHistorico: () => navegar("/historico"),
   };
 }

@@ -1,5 +1,6 @@
 import Modal from "../Modal/Modal.jsx";
 import Button from "../Button/Button.jsx";
+import SelectField from "../SelectField/SelectField.jsx";
 import CartSelector from "../CartSelector/CartSelectorView.jsx";
 import CartItemsTable from "../CartItemsTable/CartItemsTableView.jsx";
 import CartTotals from "../CartTotals/CartTotals.jsx";
@@ -24,6 +25,13 @@ export default function CartModalView() {
     >
       <div className="modal-carrinho__acoes">
         <CartSelector rotulo="Trocar Carrinho" />
+        <SelectField
+          className="modal-carrinho__cliente"
+          rotulo="Cliente"
+          value={vm.clienteId}
+          onChange={(evento) => vm.mudarCliente(evento.target.value)}
+          opcoes={vm.opcoesCliente}
+        />
       </div>
       <CartItemsTable />
       <div className="modal-carrinho__rodape">

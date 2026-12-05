@@ -80,6 +80,7 @@ export async function listarCadastros() {
     quantidadeInicial: Number(registro.quantidadeInicial ?? 0),
     valor: Number(registro.valor ?? 0),
     lucro: Number(registro.lucro ?? 0),
+    lucroEmpresa: registro.lucroEmpresa == null ? null : Number(registro.lucroEmpresa),
     data: registro.data,
   }));
 }

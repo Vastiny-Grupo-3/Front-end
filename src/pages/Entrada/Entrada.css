@@ -59,6 +59,24 @@
   color: var(--cor-erro);
 }
 
+.produto-formulario__lucros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+
+.produto-formulario__nota-lucro {
+  margin: 0;
+  font: var(--texto-corpo-pequeno);
+  color: var(--cor-texto-secundario);
+}
+
+.produto-formulario__asterisco {
+  margin-right: var(--espaco-4);
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+
 .produto-formulario__lucro {
   display: flex;
   align-items: center;

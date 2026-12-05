@@ -32,6 +32,7 @@ function focaveis(elemento) {
  * focoInicial: "campo" (primeiro campo) | "titulo" (confirmações e detalhes)
  * tituloOculto: o título só existe para leitores de tela (quando o wireframe não o mostra)
  * subtitulo: texto de apoio sob o título
+ * tom: "entrada" | "saida" — troca a faixa do topo pela cor da operação
  * rodapeADireita: botões do rodapé alinhados à direita (padrão: Cancelar à esquerda)
  * focoAoFechar: ref do elemento que recebe o foco se o gatilho deixar de existir (ex.: item excluído)
  */
@@ -40,6 +41,7 @@ export default function Modal({
   aoFechar,
   titulo,
   subtitulo,
+  tom,
   tituloOculto = false,
   tamanho = "medio",
   focoInicial = "campo",
@@ -160,7 +162,7 @@ export default function Modal({
     <div className="modal-sobreposicao">
       <div
         ref={painelRef}
-        className={`modal modal--${tamanho}`}
+        className={`modal modal--${tamanho}${tom ? ` modal--${tom}` : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}

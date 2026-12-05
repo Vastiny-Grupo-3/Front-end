@@ -1,12 +1,13 @@
 import { useId } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
   History,
+  House,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
+  PackageMinus,
+  PackagePlus,
   Settings,
   Users,
 } from "lucide-react";
@@ -16,10 +17,16 @@ import "./SideNav.css";
 /* Em TL02 e TL03 (fluxo de venda) o item ativo é "Catálogo". */
 const ITENS_TOPO = [
   {
-    rotulo: "Catálogo",
+    rotulo: "Início",
     para: "/",
+    icone: House,
+    ativo: (caminho) => caminho === "/",
+  },
+  {
+    rotulo: "Catálogo",
+    para: "/catalogo",
     icone: LayoutGrid,
-    ativo: (caminho) => caminho === "/" || caminho.startsWith("/carrinho"),
+    ativo: (caminho) => caminho.startsWith("/catalogo") || caminho.startsWith("/carrinho"),
   },
   { rotulo: "Clientes", para: "/clientes", icone: Users, ativo: (caminho) => caminho.startsWith("/clientes") },
   {
@@ -33,11 +40,20 @@ const ITENS_TOPO = [
 const ITENS_OPERACOES = [
   {
     rotulo: "Entrada",
+    dica: "Adiciona ao estoque",
+    tom: "entrada",
     para: "/entrada",
-    icone: ArrowDownToLine,
+    icone: PackagePlus,
     ativo: (caminho) => caminho.startsWith("/entrada"),
   },
-  { rotulo: "Saída", para: "/saida", icone: ArrowUpFromLine, ativo: (caminho) => caminho.startsWith("/saida") },
+  {
+    rotulo: "Saída",
+    dica: "Retira do estoque",
+    tom: "saida",
+    para: "/saida",
+    icone: PackageMinus,
+    ativo: (caminho) => caminho.startsWith("/saida"),
+  },
 ];
 
 const ITENS_BASE = [
@@ -62,12 +78,15 @@ function Item({ item, caminho, aoNavegar }) {
     <li>
       <Link
         to={item.para}
-        className="menu__item"
+        className={item.tom ? `menu__item menu__item--${item.tom}` : "menu__item"}
         aria-current={ativo ? "page" : undefined}
         onClick={aoNavegar}
       >
         <Icone className="menu__icone" aria-hidden="true" focusable="false" />
-        <span>{item.rotulo}</span>
+        <span className="menu__rotulo">
+          {item.rotulo}
+          {item.dica && <span className="menu__dica">{item.dica}</span>}
+        </span>
       </Link>
     </li>
   );
@@ -90,7 +109,6 @@ export default function SideNavView({ id, aoNavegar }) {
           {vm.inicial}
         </span>
         <div className="menu__saudacao">
-          <p className="menu__saudacao-linha">Bem-vindo!</p>
           <p className="menu__nome">{vm.nome}</p>
         </div>
       </div>
@@ -117,7 +135,7 @@ export default function SideNavView({ id, aoNavegar }) {
       <div className="menu__rodape">
         <button type="button" className="menu__item menu__sair" onClick={vm.encerrarSessao}>
           <LogOut className="menu__icone" aria-hidden="true" focusable="false" />
-          <span>Sair</span>
+          <span className="menu__rotulo">Sair</span>
         </button>
       </div>
     </nav>

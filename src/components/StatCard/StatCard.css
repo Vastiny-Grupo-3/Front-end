@@ -59,6 +59,64 @@
   color: var(--cor-texto);
 }
 
+.indicador--com-dica {
+  overflow: visible;
+  cursor: help;
+}
+
+.indicador--com-dica:hover,
+.indicador--com-dica:focus-within {
+  z-index: 2;
+}
+
+.indicador__dica {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  max-height: calc(var(--espaco-48) * 4);
+  overflow: auto;
+  padding: var(--espaco-12);
+  border: var(--borda-1) solid var(--cor-borda);
+  border-radius: var(--raio-12);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-modal);
+  font: var(--texto-corpo-pequeno);
+  font-weight: 400;
+  color: var(--cor-texto);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.indicador--com-dica:hover .indicador__dica,
+.indicador--com-dica:focus-within .indicador__dica {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.indicador__dica-titulo {
+  margin: 0;
+  font-weight: 600;
+}
+
+.indicador__dica-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  margin: var(--espaco-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicador__dica-estado {
+  display: block;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
 .indicador--vazio .indicador__valor,
 .indicador--erro .indicador__valor {
   color: var(--cor-texto-secundario);

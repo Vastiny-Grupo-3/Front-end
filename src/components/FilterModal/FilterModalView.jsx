@@ -118,26 +118,28 @@ export default function FilterModalView({
               rotulo={opcao.rotulo}
             />
           ))}
-          <div className="filtros__precos filtros__quantidades">
-            <TextField
-              ref={quantidadeMinimaRef}
-              rotulo="Quantidade mínima"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0"
-              value={vm.textoQuantidadeMinima}
-              onChange={vm.mudarQuantidadeMinima}
-              erro={vm.erros.quantidade}
-            />
-            <TextField
-              rotulo="Quantidade máxima"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="0"
-              value={vm.textoQuantidadeMaxima}
-              onChange={vm.mudarQuantidadeMaxima}
-            />
-          </div>
+          {vm.rascunho.estoque !== "sem" && (
+            <div className="filtros__precos filtros__quantidades">
+              <TextField
+                ref={quantidadeMinimaRef}
+                rotulo="Quantidade mínima"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="0"
+                value={vm.textoQuantidadeMinima}
+                onChange={vm.mudarQuantidadeMinima}
+                erro={vm.erros.quantidade}
+              />
+              <TextField
+                rotulo="Quantidade máxima"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="0"
+                value={vm.textoQuantidadeMaxima}
+                onChange={vm.mudarQuantidadeMaxima}
+              />
+            </div>
+          )}
         </Secao>
 
         {mostrarCarrinho && (

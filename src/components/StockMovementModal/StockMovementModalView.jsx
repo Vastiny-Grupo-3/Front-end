@@ -30,13 +30,15 @@ export default function StockMovementModalView({ tipo, produto, aoFechar }) {
       aberto={Boolean(produto)}
       aoFechar={aoFechar}
       titulo={vm.textos.titulo}
+      subtitulo={vm.textos.subtitulo}
+      tom={tipo}
       erro={vm.erroGeral}
       rodape={
         <>
           <Button variante="secundario" onClick={aoFechar}>
             Cancelar
           </Button>
-          <Button onClick={vm.confirmar} carregando={vm.enviando}>
+          <Button variante={vm.saida ? "saida" : "entrada"} onClick={vm.confirmar} carregando={vm.enviando}>
             Confirmar
           </Button>
         </>
@@ -74,7 +76,9 @@ export default function StockMovementModalView({ tipo, produto, aoFechar }) {
             </div>
             <div>
               <dt>Quantidade Final:</dt>
-              <dd>{vm.final}</dd>
+              <dd className={vm.saida ? "movimento__final movimento__final--saida" : "movimento__final movimento__final--entrada"}>
+                {vm.final}
+              </dd>
             </div>
           </dl>
 

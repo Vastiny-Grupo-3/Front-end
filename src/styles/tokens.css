@@ -23,6 +23,11 @@
   --cor-estoque-ruim-tinta: var(--cor-texto);
   --cor-estoque-critico: var(--cor-erro);
   --cor-estoque-critico-tinta: var(--cor-superficie);
+  /* Operações: entrada soma estoque, saída retira. A entrada acompanha o verde de sucesso. */
+  --cor-operacao-entrada: var(--cor-sucesso);
+  --cor-operacao-entrada-menu: #8ee0b8;
+  --cor-operacao-saida: #c2410c;
+  --cor-operacao-saida-menu: #ffc48a;
   --cor-aba-vendas: #ffe8d2;
   --cor-aba-clientes: #fff3c4;
   --cor-aba-entrada: #dceaf7;
@@ -130,6 +135,7 @@
  */
 html[data-daltonismo="ativo"] {
   --cor-sucesso: #0072b2;
+  --cor-operacao-entrada-menu: #9fd4f5;
   --cor-estoque-bom: #0072b2;
   --cor-estoque-medio: #f0e442;
   --cor-estoque-ruim: #e69f00;

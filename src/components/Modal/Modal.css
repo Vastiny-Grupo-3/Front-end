@@ -45,6 +45,24 @@ body.modal-aberto {
   max-width: var(--modal-grande);
 }
 
+.modal--entrada {
+  border-top-color: var(--cor-operacao-entrada);
+}
+
+.modal--saida {
+  border-top-color: var(--cor-operacao-saida);
+}
+
+.modal--entrada .modal__subtitulo {
+  font-weight: 600;
+  color: var(--cor-operacao-entrada);
+}
+
+.modal--saida .modal__subtitulo {
+  font-weight: 600;
+  color: var(--cor-operacao-saida);
+}
+
 .modal__cabecalho {
   display: flex;
   align-items: flex-start;

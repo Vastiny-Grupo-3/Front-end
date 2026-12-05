@@ -110,6 +110,17 @@ export function CartProvider({ children }) {
     [lerDados],
   );
 
+  // Troca o cliente e recalcula o preço dos itens que já estão no carrinho.
+  const aplicarCliente = useCallback(
+    (clienteId) => {
+      const id = clienteId ?? null;
+      const dados = lerDados();
+      const cliente = id == null ? null : dados.clientes.find((item) => item.id === id) ?? null;
+      return (atual) => carrinho.definirCliente(atual, id, { cliente, produtos: dados.produtos });
+    },
+    [lerDados],
+  );
+
   /* ---------- Modo API: fila de chamadas e sincronização ---------- */
 
   const fila = useRef(Promise.resolve());
@@ -209,7 +220,7 @@ export function CartProvider({ children }) {
       definirCliente: (clienteId) => {
         const alvo = carrinhoDoEstado();
         if (alvo.id === 0) return { erro: null };
-        const resultado = alterarAtual((atual) => carrinho.definirCliente(atual, clienteId));
+        const resultado = alterarAtual(aplicarCliente(clienteId));
         sincronizar(alvo.id, (id) => vendasApi.trocarCliente(id, clienteId));
         return resultado;
       },
@@ -284,6 +295,7 @@ export function CartProvider({ children }) {
     }),
     [
       alterarAtual,
+      aplicarCliente,
       carrinhoDoEstado,
       clienteDoCarrinho,
       produtoPorId,
@@ -311,7 +323,7 @@ export function CartProvider({ children }) {
         alterarAtual((atual) => carrinho.alterarQuantidade(atual, produtoPorId(produtoId), quantidade)),
       alterarDesconto: (produtoId, desconto) =>
         alterarAtual((atual) => carrinho.alterarDesconto(atual, produtoPorId(produtoId), desconto)),
-      definirCliente: (clienteId) => alterarAtual((atual) => carrinho.definirCliente(atual, clienteId)),
+      definirCliente: (clienteId) => alterarAtual(aplicarCliente(clienteId)),
 
       criarCarrinho: () => {
         const novoEstado = comNovoCarrinho(estadoRef.current);
@@ -352,7 +364,7 @@ export function CartProvider({ children }) {
         return { venda: resultado.registro };
       },
     }),
-    [alterarAtual, guardar, lerDados, produtoPorId, clienteDoCarrinho, registrarVenda],
+    [alterarAtual, aplicarCliente, guardar, lerDados, produtoPorId, clienteDoCarrinho, registrarVenda],
   );
 
   const acoes = modoApi ? acoesApi : acoesMock;

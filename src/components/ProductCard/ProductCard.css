@@ -163,6 +163,22 @@
   flex: 1;
 }
 
+.produto--entrada {
+  border-top: var(--borda-4) solid var(--cor-operacao-entrada);
+}
+
+.produto--saida {
+  border-top: var(--borda-4) solid var(--cor-operacao-saida);
+}
+
+.produto--entrada:not(.produto--carregando):hover {
+  border-color: var(--cor-operacao-entrada);
+}
+
+.produto--saida:not(.produto--carregando):hover {
+  border-color: var(--cor-operacao-saida);
+}
+
 /* Entrada: os dois botões ficam da mesma altura. Lado a lado só quando o texto cabe. */
 .produto--entrada .produto__acoes {
   flex-direction: column;
