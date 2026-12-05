@@ -82,6 +82,14 @@ export function temFiltrosAtivos(filtros) {
   );
 }
 
+const ORDENS_DE_ESTOQUE = new Set(["maior-estoque", "menor-estoque"]);
+
+/** Sem estoque, maior e menor estoque não ordenam: todos os produtos têm quantidade zero. */
+export function ordemEfetiva(filtros) {
+  if (filtros.estoque === "sem" && ORDENS_DE_ESTOQUE.has(filtros.ordem)) return FILTROS_PADRAO.ordem;
+  return filtros.ordem ?? FILTROS_PADRAO.ordem;
+}
+
 const ORDENACOES = {
   nome: (a, b) => comparadorNome.compare(a.nome, b.nome),
   "menor-preco": (a, b) => a.precoConsumidor - b.precoConsumidor,
@@ -105,8 +113,11 @@ export function filtrarProdutos(produtos, { pesquisa = "", filtros = FILTROS_PAD
     if (filtros.categorias.length > 0 && !filtros.categorias.includes(produto.categoriaId)) return false;
     if (filtros.precoMinimo != null && produto.precoConsumidor < filtros.precoMinimo) return false;
     if (filtros.precoMaximo != null && produto.precoConsumidor > filtros.precoMaximo) return false;
-    if (filtros.quantidadeMinima != null && produto.quantidade < filtros.quantidadeMinima) return false;
-    if (filtros.quantidadeMaxima != null && produto.quantidade > filtros.quantidadeMaxima) return false;
+    // Sem estoque a quantidade é zero; mínima e máxima não se aplicam.
+    if (filtros.estoque !== "sem") {
+      if (filtros.quantidadeMinima != null && produto.quantidade < filtros.quantidadeMinima) return false;
+      if (filtros.quantidadeMaxima != null && produto.quantidade > filtros.quantidadeMaxima) return false;
+    }
 
     if (filtros.estoque === "com" && produto.quantidade <= 0) return false;
     if (filtros.estoque === "sem" && produto.quantidade > 0) return false;
@@ -123,7 +134,7 @@ export function filtrarProdutos(produtos, { pesquisa = "", filtros = FILTROS_PAD
     return true;
   });
 
-  const ordenar = ORDENACOES[filtros.ordem] ?? ORDENACOES.nome;
+  const ordenar = ORDENACOES[ordemEfetiva(filtros)] ?? ORDENACOES.nome;
   return [...resultado].sort((a, b) => ordenar(a, b) || ORDENACOES.nome(a, b));
 }
 
@@ -155,14 +166,14 @@ export function listarFiltrosAtivos(filtros, categorias) {
       filtrosSemEste: { ...filtros, precoMaximo: null },
     });
   }
-  if (filtros.quantidadeMinima != null) {
+  if (filtros.estoque !== "sem" && filtros.quantidadeMinima != null) {
     etiquetas.push({
       id: "quantidade-minima",
       rotulo: `Quantidade mínima: ${filtros.quantidadeMinima}`,
       filtrosSemEste: { ...filtros, quantidadeMinima: null },
     });
   }
-  if (filtros.quantidadeMaxima != null) {
+  if (filtros.estoque !== "sem" && filtros.quantidadeMaxima != null) {
     etiquetas.push({
       id: "quantidade-maxima",
       rotulo: `Quantidade máxima: ${filtros.quantidadeMaxima}`,
@@ -183,10 +194,11 @@ export function listarFiltrosAtivos(filtros, categorias) {
       filtrosSemEste: { ...filtros, carrinho: "todos" },
     });
   }
-  if (filtros.ordem !== FILTROS_PADRAO.ordem) {
+  const ordem = ordemEfetiva(filtros);
+  if (ordem !== FILTROS_PADRAO.ordem) {
     etiquetas.push({
       id: "ordem",
-      rotulo: rotuloDe(OPCOES_ORDEM, filtros.ordem),
+      rotulo: rotuloDe(OPCOES_ORDEM, ordem),
       filtrosSemEste: { ...filtros, ordem: FILTROS_PADRAO.ordem },
     });
   }

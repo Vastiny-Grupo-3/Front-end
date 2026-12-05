@@ -1,3 +1,4 @@
+import { PackageMinus } from "lucide-react";
 import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
 import ProductBrowser from "../../components/ProductBrowser/ProductBrowserView.jsx";
 import StockMovementModal from "../../components/StockMovementModal/StockMovementModalView.jsx";
@@ -11,6 +12,9 @@ export default function SaidaView() {
     <>
       <PageHeader
         titulo="Saída"
+        subtitulo="Retira produtos do estoque."
+        tom="saida"
+        icone={PackageMinus}
         pesquisa={{
           rotulo: "Pesquisar produtos",
           placeholder: "Pesquisar produtos",

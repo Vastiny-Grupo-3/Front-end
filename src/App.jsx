@@ -3,6 +3,7 @@ import AppShell from "./components/AppShell/AppShell.jsx";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRouteView.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 import Login from "./pages/Login/LoginView.jsx";
+import Inicio from "./pages/Inicio/InicioView.jsx";
 import Catalogo from "./pages/Catalogo/CatalogoView.jsx";
 import Carrinho from "./pages/Carrinho/CarrinhoView.jsx";
 import Clientes from "./pages/Clientes/ClientesView.jsx";
@@ -13,7 +14,7 @@ import Entrada from "./pages/Entrada/EntradaView.jsx";
 import Saida from "./pages/Saida/SaidaView.jsx";
 import Configuracoes from "./pages/Configuracoes/ConfiguracoesView.jsx";
 
-/* Com sessão aberta, o Login leva direto ao Catálogo. */
+/* Com sessão aberta, o Login leva direto ao Início. */
 function RotaLogin() {
   const { usuario } = useAuth();
   return usuario ? <Navigate to="/" replace /> : <Login />;
@@ -30,7 +31,8 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
-            <Route index element={<Catalogo />} />
+            <Route index element={<Inicio />} />
+            <Route path="catalogo" element={<Catalogo />} />
             <Route path="carrinho" element={<Carrinho />} />
             <Route path="clientes" element={<Clientes />} />
             <Route path="historico" element={<Historico />}>

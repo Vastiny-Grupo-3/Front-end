@@ -34,6 +34,14 @@
   font: var(--texto-h3);
 }
 
+.movimento__final--entrada {
+  color: var(--cor-operacao-entrada);
+}
+
+.movimento__final--saida {
+  color: var(--cor-operacao-saida);
+}
+
 .movimento__passo {
   display: flex;
   flex-direction: column;

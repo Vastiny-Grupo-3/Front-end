@@ -23,6 +23,7 @@ export default function ProductCard({
   aoEditar,
   aoAdicionarQtd,
   aoDarBaixa,
+  rotuloPreco = "Preço",
 }) {
   const idNome = `produto-${useId()}`;
   const Titulo = `h${nivelTitulo}`;
@@ -42,7 +43,7 @@ export default function ProductCard({
 
   return (
     <article
-      className={variante === "entrada" ? "produto produto--entrada" : "produto"}
+      className={variante === "catalogo" ? "produto" : `produto produto--${variante}`}
       aria-labelledby={idNome}
     >
       {produto.imagem ? (
@@ -58,7 +59,7 @@ export default function ProductCard({
       </Titulo>
       <div className="produto__valores">
         <p className="produto__preco">
-          <span className="produto__valor-rotulo">Preço</span>
+          <span className="produto__valor-rotulo">{rotuloPreco}</span>
           <span className="produto__valor">{formatarMoeda(produto.precoConsumidor)}</span>
         </p>
         <p className={`produto__estoque ${semEstoque ? "produto__estoque--vazio" : ""}`.trim()}>
@@ -100,14 +101,18 @@ export default function ProductCard({
             <Button variante="secundario" onClick={aoEditar} aria-describedby={idNome}>
               Editar
             </Button>
-            <Button variante="primario" onClick={aoAdicionarQtd} aria-describedby={idNome}>
+            <Button variante="entrada" onClick={aoAdicionarQtd} aria-describedby={idNome}>
               Adicionar Qtd.
             </Button>
           </>
         )}
 
-        {variante === "saida" && (
-          <Button variante="primario" onClick={aoDarBaixa} aria-describedby={idNome}>
+        {variante === "saida" && semEstoque && (
+          <p className="produto__indisponivel">Não há estoque para dar baixa.</p>
+        )}
+
+        {variante === "saida" && !semEstoque && (
+          <Button variante="saida" onClick={aoDarBaixa} aria-describedby={idNome}>
             Dar Baixa
           </Button>
         )}

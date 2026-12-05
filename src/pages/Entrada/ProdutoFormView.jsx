@@ -25,6 +25,7 @@ export default function ProdutoFormView({ aberto, produto, aoFechar }) {
   const idImagem = `imagem-${useId()}`;
   const idLucroConsumidor = `lucro-consumidor-${useId()}`;
   const idLucroEmpresa = `lucro-empresa-${useId()}`;
+  const idNotaLucro = `nota-lucro-${useId()}`;
 
   function focarCampo(campo) {
     if (campo.startsWith("faixa:")) document.getElementById(`produto-faixa-${campo.slice(6)}`)?.focus();
@@ -187,23 +188,39 @@ export default function ProdutoFormView({ aberto, produto, aoFechar }) {
             aria-invalid={vm.invalido("precoEmpresa")}
           />
         </div>
-        <div className="produto-formulario__duas-colunas">
-          <div className="campo">
-            <span id={idLucroConsumidor} className="campo__rotulo">
-              Lucro — Pessoa Física
-            </span>
-            <output className="produto-formulario__lucro" aria-labelledby={idLucroConsumidor}>
-              {vm.lucroConsumidor != null ? formatarMoeda(vm.lucroConsumidor) : "—"}
-            </output>
+        <div className="produto-formulario__lucros">
+          <div className="produto-formulario__duas-colunas">
+            <div className="campo">
+              <span id={idLucroConsumidor} className="campo__rotulo">
+                Lucro por unidade — Pessoa física
+              </span>
+              <output
+                className="produto-formulario__lucro"
+                aria-labelledby={idLucroConsumidor}
+                aria-describedby={idNotaLucro}
+              >
+                {vm.lucroConsumidor != null ? formatarMoeda(vm.lucroConsumidor) : "—"}
+              </output>
+            </div>
+            <div className="campo">
+              <span id={idLucroEmpresa} className="campo__rotulo">
+                Lucro por unidade — Empresa
+              </span>
+              <output
+                className="produto-formulario__lucro"
+                aria-labelledby={idLucroEmpresa}
+                aria-describedby={idNotaLucro}
+              >
+                {vm.lucroEmpresa != null ? formatarMoeda(vm.lucroEmpresa) : "—"}
+              </output>
+            </div>
           </div>
-          <div className="campo">
-            <span id={idLucroEmpresa} className="campo__rotulo">
-              Lucro — Empresa
+          <p id={idNotaLucro} className="produto-formulario__nota-lucro">
+            <span className="produto-formulario__asterisco" aria-hidden="true">
+              *
             </span>
-            <output className="produto-formulario__lucro" aria-labelledby={idLucroEmpresa}>
-              {vm.lucroEmpresa != null ? formatarMoeda(vm.lucroEmpresa) : "—"}
-            </output>
-          </div>
+            Lucro por unidade é o valor de venda menos o valor de compra. Descontos dados na venda não entram nesse valor.
+          </p>
         </div>
 
         <fieldset className="produto-formulario__faixa">

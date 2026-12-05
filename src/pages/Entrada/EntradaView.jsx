@@ -1,3 +1,4 @@
+import { PackagePlus } from "lucide-react";
 import PageHeader from "../../components/PageHeader/PageHeaderView.jsx";
 import Button from "../../components/Button/Button.jsx";
 import ProductBrowser from "../../components/ProductBrowser/ProductBrowserView.jsx";
@@ -14,6 +15,9 @@ export default function EntradaView() {
     <>
       <PageHeader
         titulo="Entrada"
+        subtitulo="Adiciona produtos ao estoque."
+        tom="entrada"
+        icone={PackagePlus}
         pesquisa={{
           rotulo: "Pesquisar produtos",
           placeholder: "Pesquisar produtos",

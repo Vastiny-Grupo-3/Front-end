@@ -1,17 +1,27 @@
-import { BadgeDollarSign, Package, ShoppingCart } from "lucide-react";
+import { BadgeDollarSign, Package, ShoppingCart, User } from "lucide-react";
 import Button from "../Button/Button.jsx";
 import { formatarMoeda } from "../../utils/formatadores.js";
 import "./CartSummary.css";
 
 /**
- * Faixa de resumo do carrinho (Catálogo): carrinho atual, valor total,
+ * Faixa de resumo do carrinho (Catálogo): carrinho atual, cliente, valor total,
  * quantidade de produtos e "Alterar carrinho".
+ * `tipoCliente` é "Pessoa física" ou "Empresa / auto elétrica" quando há cliente.
+ * Sem cliente fica vazio: o preço do catálogo é o de pessoa física.
  */
-export default function CartSummary({ nome, valorTotal, quantidadeProdutos, aoAlterar, carregando = false }) {
+export default function CartSummary({
+  nome,
+  cliente,
+  tipoCliente,
+  valorTotal,
+  quantidadeProdutos,
+  aoAlterar,
+  carregando = false,
+}) {
   if (carregando) {
     return (
       <div className="resumo-carrinho" aria-busy="true">
-        {[1, 2, 3].map((item) => (
+        {[1, 2, 3, 4].map((item) => (
           <span key={item} className="esqueleto resumo-carrinho__esqueleto" />
         ))}
       </div>
@@ -28,6 +38,18 @@ export default function CartSummary({ nome, valorTotal, quantidadeProdutos, aoAl
           <div>
             <dt>Carrinho Atual</dt>
             <dd>{nome}</dd>
+          </div>
+        </div>
+        <div className="resumo-carrinho__item">
+          <span className="resumo-carrinho__icone" aria-hidden="true">
+            <User />
+          </span>
+          <div>
+            <dt>Cliente</dt>
+            <dd>
+              {cliente}
+              {tipoCliente && <span className="resumo-carrinho__tipo">{tipoCliente}</span>}
+            </dd>
           </div>
         </div>
         <div className="resumo-carrinho__item resumo-carrinho__item--total">

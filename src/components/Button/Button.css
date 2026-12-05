@@ -131,6 +131,36 @@
   background: var(--cor-borda);
 }
 
+/* Entrada e Saída: a ação principal de cada tela de Operações. */
+.botao--entrada {
+  background: var(--cor-operacao-entrada);
+  color: var(--cor-superficie);
+  box-shadow: var(--sombra-botao);
+}
+
+.botao--entrada:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-operacao-entrada) 84%, black);
+}
+
+.botao--entrada:active:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-operacao-entrada) 76%, black);
+  transform: translateY(var(--borda-1));
+}
+
+.botao--saida {
+  background: var(--cor-operacao-saida);
+  color: var(--cor-superficie);
+}
+
+.botao--saida:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-operacao-saida) 88%, black);
+}
+
+.botao--saida:active:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-operacao-saida) 78%, black);
+  transform: translateY(var(--borda-1));
+}
+
 /* Destrutivo */
 .botao--destrutivo {
   background: var(--cor-erro);

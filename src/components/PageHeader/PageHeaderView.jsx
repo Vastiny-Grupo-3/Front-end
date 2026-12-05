@@ -13,8 +13,10 @@ import "./PageHeader.css";
  * carrinho: { ativo } — o ícone sempre abre o modal do carrinho (TL02);
  *   `ativo` preenche o ícone na tela do Carrinho.
  * acao: botão de ação principal (nó React).
+ * tom: "entrada" | "saida" — cor da faixa e do ícone, para as telas de Operações.
+ * icone: ícone Lucide ao lado do título.
  */
-export default function PageHeaderView({ titulo, subtitulo, pesquisa, carrinho, acao }) {
+export default function PageHeaderView({ titulo, subtitulo, tom, icone: Icone, pesquisa, carrinho, acao }) {
   const vm = usePageHeaderViewModel();
   useEffect(() => {
     document.title = `${titulo} | Vastiny`;
@@ -23,9 +25,12 @@ export default function PageHeaderView({ titulo, subtitulo, pesquisa, carrinho, 
   const temControles = pesquisa || carrinho || acao;
 
   return (
-    <header className="cabecalho">
+    <header className={tom ? `cabecalho cabecalho--${tom}` : "cabecalho"}>
       <div className="cabecalho__titulos">
-        <h1 className="cabecalho__titulo">{titulo}</h1>
+        <h1 className="cabecalho__titulo">
+          {Icone && <Icone className="cabecalho__icone" aria-hidden="true" focusable="false" />}
+          {titulo}
+        </h1>
         {subtitulo && <p className="cabecalho__subtitulo">{subtitulo}</p>}
       </div>
       {temControles && (

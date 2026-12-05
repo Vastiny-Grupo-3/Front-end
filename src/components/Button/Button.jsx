@@ -3,7 +3,7 @@ import "./Button.css";
 
 /**
  * Botão do Vastiny.
- * variante: "primario" | "secundario" | "destrutivo" | "icone" | "passo"
+ * variante: "primario" | "secundario" | "destrutivo" | "icone" | "passo" | "entrada" | "saida"
  * Botões só-ícone (variante "icone") precisam de `aria-label`.
  */
 export default function Button({

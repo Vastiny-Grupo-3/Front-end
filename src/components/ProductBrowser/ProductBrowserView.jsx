@@ -19,6 +19,8 @@ const CARDS_ESQUELETO = 6;
  * propsDoCard(produto): props de ação do card (aoAdicionar, aoEditar…)
  * mostrarCarrinho / estaNoCarrinho: seção "Carrinho" do filtro (só Catálogo)
  * mostrarReposicao: opção "Precisam de reposição" (Entrada e Saída)
+ * precoEmpresa: o catálogo mostra e filtra o preço de empresa (cliente PJ)
+ * rotuloPreco: rótulo do valor no card ("Pessoa física" ou "Empresa / auto elétrica")
  */
 export default function ProductBrowserView({
   pesquisa,
@@ -27,8 +29,10 @@ export default function ProductBrowserView({
   mostrarCarrinho = false,
   estaNoCarrinho,
   mostrarReposicao = false,
+  precoEmpresa = false,
+  rotuloPreco,
 }) {
-  const vm = useProductBrowserViewModel({ pesquisa, estaNoCarrinho });
+  const vm = useProductBrowserViewModel({ pesquisa, estaNoCarrinho, precoEmpresa });
   const botaoFiltrosRef = useRef(null);
 
   function conteudo() {
@@ -62,6 +66,7 @@ export default function ProductBrowserView({
             <ProductCard
               produto={produto}
               variante={variante}
+              rotuloPreco={rotuloPreco}
               {...propsDoCard(produto)}
             />
           </li>

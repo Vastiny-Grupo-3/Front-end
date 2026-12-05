@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { resumirVendasPorCliente } from "../../utils/estoque.js";
+import { resumirVendasPorCliente, rotuloDoTipoCliente } from "../../utils/estoque.js";
 import {
   arredondar,
   formatarData,
@@ -64,6 +64,11 @@ function produtosDaVenda(venda) {
   }));
 }
 
+function tipoDoCliente(dados, clienteId) {
+  if (clienteId == null) return null;
+  return dados.clientes.find((cliente) => cliente.id === clienteId)?.tipo ?? "pessoa-fisica";
+}
+
 function vendaDetalhada(venda) {
   const total = arredondar(venda.itens.reduce((soma, item) => soma + item.valorLinha, 0));
   return {
@@ -91,7 +96,8 @@ export const ABAS_HISTORICO = [
     cor: "var(--cor-aba-vendas)",
     caminho: "/historico",
     ordemInicial: "numero",
-    linhas: (dados) => dados.vendas,
+    linhas: (dados) =>
+      dados.vendas.map((venda) => ({ ...venda, tipoCliente: tipoDoCliente(dados, venda.clienteId) })),
     colunas: [
       ordenavel({ chave: "numero", titulo: "Transação", renderizar: (l) => formatarId(l.numero, ID_CURTO) }),
       ordenavel(
@@ -101,9 +107,7 @@ export const ABAS_HISTORICO = [
       ordenavel(
         { chave: "valor", titulo: "Valor", renderizar: (l) => formatarMoeda(l.valor) },
       ),
-      ordenavel(
-        { chave: "lucro", titulo: "Lucro", renderizar: (l) => formatarMoeda(l.lucro) },
-      ),
+      ordenavel({ chave: "lucro", titulo: "Lucro", renderizar: (l) => formatarMoeda(l.lucro) }),
       ordenavel({
         chave: "quantidadeProdutos",
         titulo: "Qtd. Produtos",
@@ -117,6 +121,7 @@ export const ABAS_HISTORICO = [
       campos: [
         ["Transação", formatarId(l.numero, ID_CURTO)],
         ["Cliente", l.clienteNome ?? SEM_CLIENTE],
+        ["Tipo de cliente", l.tipoCliente ? rotuloDoTipoCliente(l.tipoCliente) : SEM_CLIENTE],
         ["Valor Total", formatarMoeda(l.valor)],
         ["Lucro", formatarMoeda(l.lucro)],
         ["Qtd. Produtos", formatarUnidades(l.quantidadeProdutos)],
@@ -131,7 +136,12 @@ export const ABAS_HISTORICO = [
     cor: "var(--cor-aba-clientes)",
     caminho: "/historico/clientes",
     ordemInicial: "clienteId",
-    linhas: (dados) => resumirVendasPorCliente(dados).map((l) => ({ ...l, id: l.clienteId })),
+    linhas: (dados) =>
+      resumirVendasPorCliente(dados).map((l) => ({
+        ...l,
+        id: l.clienteId,
+        tipoCliente: tipoDoCliente(dados, l.clienteId),
+      })),
     colunas: [
       ordenavel({
         chave: "clienteId",
@@ -157,6 +167,7 @@ export const ABAS_HISTORICO = [
       campos: [
         ["Id Cliente", formatarId(l.clienteId, ID_CURTO)],
         ["Cliente", l.nome],
+        ["Tipo de cliente", rotuloDoTipoCliente(l.tipoCliente)],
         ["Qtd. Vendas", l.quantidadeVendas],
         ["Valor Total", formatarMoeda(l.valorTotal)],
         ["Lucro Total", formatarMoeda(l.lucroTotal)],
@@ -222,7 +233,16 @@ export const ABAS_HISTORICO = [
       ordenavel({ chave: "categoria", titulo: "Categoria" }),
       ordenavel({ chave: "quantidadeInicial", titulo: "Qtd. Inicial" }),
       ordenavel({ chave: "valor", titulo: "Valor", renderizar: (l) => formatarMoeda(l.valor) }),
-      ordenavel({ chave: "lucro", titulo: "Lucro", renderizar: (l) => formatarMoeda(l.lucro) }),
+      ordenavel({
+        chave: "lucro",
+        titulo: "Lucro — Pessoa física",
+        renderizar: (l) => formatarMoeda(l.lucro),
+      }),
+      ordenavel({
+        chave: "lucroEmpresa",
+        titulo: "Lucro — Empresa",
+        renderizar: (l) => (l.lucroEmpresa == null ? "—" : formatarMoeda(l.lucroEmpresa)),
+      }),
       ordenavel({ chave: "data", titulo: "Dt. Cadastro", renderizar: (l) => formatarData(l.data) }, recencia),
     ],
     identificador: (l) => l.nome,
@@ -234,7 +254,8 @@ export const ABAS_HISTORICO = [
         ["Categoria do Produto", l.categoria],
         ["Quantidade inicial", l.quantidadeInicial],
         ["Valor no cadastro", formatarMoeda(l.valor)],
-        ["Lucro no cadastro", formatarMoeda(l.lucro)],
+        ["Lucro por unidade — Pessoa física", formatarMoeda(l.lucro)],
+        ["Lucro por unidade — Empresa", l.lucroEmpresa == null ? "—" : formatarMoeda(l.lucroEmpresa)],
         ["Data do cadastro", formatarData(l.data)],
       ],
     }),
@@ -277,6 +298,7 @@ export const ABAS_HISTORICO = [
       campos: [
         ["Id do Cliente", formatarId(l.clienteId)],
         ["Nome do Cliente", l.clienteAtual?.nome ?? l.nome],
+        ["Tipo de cliente", rotuloDoTipoCliente(l.clienteAtual?.tipo ?? l.tipo)],
         ["Telefone do Cliente", l.clienteAtual?.telefone ?? l.telefone],
         ["Data do cadastro", formatarData(l.dataCadastro)],
         ["Descrição", (l.clienteAtual?.descricao ?? l.descricao) || "—"],
@@ -286,6 +308,7 @@ export const ABAS_HISTORICO = [
         titulo: `${item.id == Math.min(...l.historico.map((item) => item.id)) ? "Cadastro" : "Alteração"}: ${formatarId(item.id)}`,
         nome: item.nome,
         telefone: item.telefone,
+        tipo: rotuloDoTipoCliente(item.tipo),
         descricao: item.descricao || "—",
       })),
     }),

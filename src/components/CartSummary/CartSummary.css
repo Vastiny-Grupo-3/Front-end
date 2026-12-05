@@ -61,6 +61,13 @@
   font: var(--texto-h3);
 }
 
+.resumo-carrinho__tipo {
+  display: block;
+  font: var(--texto-corpo-pequeno);
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
 .resumo-carrinho__item--total dd {
   color: var(--cor-primaria);
 }

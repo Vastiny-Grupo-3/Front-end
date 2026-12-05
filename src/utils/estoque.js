@@ -146,6 +146,7 @@ export function cadastrarProduto(dados, entrada, data) {
     quantidadeInicial: produto.quantidade,
     valor: produto.precoConsumidor,
     lucro: calcularLucroUnitario(produto),
+    lucroEmpresa: calcularLucro(produto.precoEmpresa, produto.valorCompra),
     data,
   };
   return {

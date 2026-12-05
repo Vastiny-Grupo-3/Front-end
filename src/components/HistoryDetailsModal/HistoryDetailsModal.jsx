@@ -4,6 +4,7 @@ import "./HistoryDetailsModal.css";
 
 const COLUNAS_ALTERACAO = [
   { chave: "nome", titulo: "Nome" },
+  { chave: "tipo", titulo: "Tipo de cliente" },
   { chave: "telefone", titulo: "Telefone" },
   { chave: "descricao", titulo: "Descrição" },
 ];

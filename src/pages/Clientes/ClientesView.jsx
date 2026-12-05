@@ -7,6 +7,7 @@ import ConfirmModal from "../../components/ConfirmModal/ConfirmModal.jsx";
 import ClienteFormView from "./ClienteFormView.jsx";
 import ClienteDetalhesView from "./ClienteDetalhesView.jsx";
 import { formatarData, formatarId } from "../../utils/formatadores.js";
+import { rotuloDoTipoCliente } from "../../utils/estoque.js";
 import { useClientesViewModel } from "./ClientesViewModel.js";
 import "./Clientes.css";
 
@@ -22,7 +23,7 @@ export default function ClientesView() {
       titulo: "Id Cliente",
       ordenavel: true,
       primeiraDirecao: "asc",
-      largura: "14%",
+      largura: "12%",
       renderizar: (linha) => formatarId(linha.id),
     },
     {
@@ -30,16 +31,25 @@ export default function ClientesView() {
       titulo: "Nome",
       ordenavel: true,
       primeiraDirecao: "asc",
-      largura: "26%",
+      largura: "22%",
       renderizar: (linha) => <span id={`cliente-${linha.id}`}>{linha.nome}</span>,
     },
-    { chave: "telefone", titulo: "Telefone", ordenavel: true, largura: "20%" },
+    {
+      chave: "tipo",
+      titulo: "Tipo de cliente",
+      ordenavel: true,
+      primeiraDirecao: "asc",
+      largura: "18%",
+      valorOrdenacao: (linha) => rotuloDoTipoCliente(linha.tipo),
+      renderizar: (linha) => rotuloDoTipoCliente(linha.tipo),
+    },
+    { chave: "telefone", titulo: "Telefone", ordenavel: true, largura: "16%" },
     {
       chave: "dataCadastro",
       titulo: "Dt. Cadastro",
       ordenavel: true,
       primeiraDirecao: "desc",
-      largura: "16%",
+      largura: "12%",
       valorOrdenacao: (linha) => linha.dataCadastro ?? "",
       renderizar: (linha) => (linha.dataCadastro ? formatarData(linha.dataCadastro) : "—"),
     },
@@ -48,7 +58,7 @@ export default function ClientesView() {
       titulo: "Qtd. Compras",
       ordenavel: true,
       primeiraDirecao: "desc",
-      largura: "12%",
+      largura: "8%",
       renderizar: (linha) => linha.compras,
     },
     {

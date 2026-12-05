@@ -4,8 +4,16 @@ import { useStockMovementModalModel } from "./StockMovementModalModel.js";
 const ERRO_SALVAR = "Não conseguimos salvar. Verifique sua conexão e tente novamente.";
 
 const TEXTOS = {
-  entrada: { titulo: "Adicionar Quantidade", passo: "Adicionar" },
-  saida: { titulo: "Diminuir Quantidade", passo: "Diminuir" },
+  entrada: {
+    titulo: "Adicionar Quantidade",
+    passo: "Adicionar",
+    subtitulo: "Esta quantidade entra no estoque.",
+  },
+  saida: {
+    titulo: "Diminuir Quantidade",
+    passo: "Diminuir",
+    subtitulo: "Esta quantidade sai do estoque.",
+  },
 };
 
 /**

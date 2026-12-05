@@ -1,0 +1,138 @@
+.inicio {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-32);
+  min-height: 0;
+}
+
+.inicio__atalhos {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--espaco-16);
+  min-height: 0;
+}
+
+.inicio__atalho {
+  color: var(--cor-texto);
+  font: var(--texto-corpo);
+  text-decoration: none;
+  background: var(--cor-superficie);
+  border-radius: var(--raio-16);
+  box-shadow: var(--sombra-cartao);
+}
+
+.inicio__atalho:hover {
+  box-shadow: var(--sombra-cartao-hover);
+}
+
+.inicio__portas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  min-height: 0;
+}
+
+.inicio__portas-titulo {
+  margin: 0;
+  font: var(--texto-h2);
+}
+
+.inicio__atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-height: calc(var(--alvo-toque) * 2);
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.inicio__atalho-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: calc(var(--alvo-toque) * 2);
+}
+
+.inicio__atalho-icone svg {
+  width: var(--espaco-48);
+  height: var(--espaco-48);
+}
+
+.inicio__atalho--catalogo .inicio__atalho-icone {
+  background: color-mix(in srgb, var(--cor-primaria) 14%, var(--cor-superficie));
+  color: var(--cor-primaria);
+}
+
+.inicio__atalho--entrada .inicio__atalho-icone {
+  background: color-mix(in srgb, var(--cor-sucesso) 16%, var(--cor-superficie));
+  color: var(--cor-operacao-entrada);
+}
+
+.inicio__atalho--saida .inicio__atalho-icone {
+  background: color-mix(in srgb, var(--cor-operacao-saida) 14%, var(--cor-superficie));
+  color: var(--cor-operacao-saida);
+}
+
+.inicio__atalho--clientes .inicio__atalho-icone {
+  background: color-mix(in srgb, var(--cor-acento) 20%, var(--cor-superficie));
+  color: var(--cor-texto);
+}
+
+.inicio__atalho--historico .inicio__atalho-icone {
+  background: color-mix(in srgb, var(--cor-grafico-4) 14%, var(--cor-superficie));
+  color: var(--cor-grafico-4);
+}
+
+.inicio__atalho--dashboard .inicio__atalho-icone {
+  background: color-mix(in srgb, var(--cor-grafico-6) 16%, var(--cor-superficie));
+  color: var(--cor-grafico-6);
+}
+
+.inicio__atalho-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: var(--espaco-24);
+}
+
+.inicio__atalho-titulo {
+  font: var(--texto-h2);
+}
+
+.inicio__atalho-descricao {
+  font: var(--texto-corpo);
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 1023px) {
+  .inicio,
+  .inicio__portas,
+  .inicio__atalhos {
+    flex: none;
+    min-height: auto;
+  }
+
+  .inicio__atalhos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+
+  .inicio__atalho {
+    height: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .inicio__atalhos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

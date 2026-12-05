@@ -22,6 +22,8 @@ export default function CatalogoView() {
 
       <CartSummary
         nome={vm.nomeCarrinho}
+        cliente={vm.nomeCliente}
+        tipoCliente={vm.tipoCliente}
         valorTotal={vm.valorTotal}
         quantidadeProdutos={vm.quantidadeProdutos}
         aoAlterar={vm.abrirCarrinho}
@@ -31,6 +33,8 @@ export default function CatalogoView() {
       <ProductBrowser
         pesquisa={vm.pesquisa}
         variante="catalogo"
+        precoEmpresa={vm.precoEmpresa}
+        rotuloPreco={vm.rotuloPreco}
         mostrarCarrinho
         estaNoCarrinho={vm.estaNoCarrinho}
         propsDoCard={vm.propsDoCard}

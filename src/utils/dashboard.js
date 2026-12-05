@@ -203,11 +203,14 @@ export function precisaDeReposicao(produto) {
  * Recebe produtos com o estado já calculado (`comEstoqueCalculado`).
  */
 export function resumoEstoque(produtos) {
-  const reposicao = produtos.filter(precisaDeReposicao).length;
+  const produtosReposicao = produtos
+    .filter(precisaDeReposicao)
+    .map((produto) => ({ id: produto.id, nome: produto.nome, estado: produto.estado }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
   const custo = arredondar(
     produtos.reduce((soma, produto) => soma + produto.quantidade * (produto.valorCompra ?? 0), 0),
   );
-  return { reposicao, custo };
+  return { reposicao: produtosReposicao.length, produtosReposicao, custo };
 }
 
 /**

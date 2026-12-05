@@ -4,6 +4,7 @@ import {
   OPCOES_CARRINHO,
   OPCOES_ESTOQUE,
   OPCOES_ORDEM,
+  ordemEfetiva,
   validarFiltros,
 } from "../../utils/filtros.js";
 import { formatarDecimal, lerDecimal } from "../../utils/formatadores.js";
@@ -41,7 +42,7 @@ export function useFilterModalViewModel({ aberto, aoFechar, filtros, aoAplicar, 
   // Ao abrir, o rascunho parte dos filtros aplicados.
   useEffect(() => {
     if (!aberto) return;
-    setRascunho(filtros);
+    setRascunho({ ...filtros, ordem: ordemEfetiva(filtros) });
     setTextoMinimo(precoParaTexto(filtros.precoMinimo));
     setTextoMaximo(precoParaTexto(filtros.precoMaximo));
     setTextoQuantidadeMinima(quantidadeParaTexto(filtros.quantidadeMinima));
@@ -59,12 +60,14 @@ export function useFilterModalViewModel({ aberto, aoFechar, filtros, aoAplicar, 
   }
 
   function aplicar() {
+    const semEstoque = rascunho.estoque === "sem";
     const novos = {
       ...rascunho,
       precoMinimo: textoParaPreco(textoMinimo),
       precoMaximo: textoParaPreco(textoMaximo),
-      quantidadeMinima: textoParaQuantidade(textoQuantidadeMinima),
-      quantidadeMaxima: textoParaQuantidade(textoQuantidadeMaxima),
+      quantidadeMinima: semEstoque ? null : textoParaQuantidade(textoQuantidadeMinima),
+      quantidadeMaxima: semEstoque ? null : textoParaQuantidade(textoQuantidadeMaxima),
+      ordem: semEstoque ? ordemEfetiva({ ...rascunho, estoque: "sem" }) : rascunho.ordem,
     };
     const encontrados = validarFiltros(novos);
     if (encontrados) {
@@ -90,10 +93,25 @@ export function useFilterModalViewModel({ aberto, aoFechar, filtros, aoAplicar, 
   return {
     rascunho,
     alternarCategoria,
-    escolher: (campo, valor) => setRascunho((atual) => ({ ...atual, [campo]: valor })),
+    escolher: (campo, valor) => {
+      setRascunho((atual) => {
+        const proximo = { ...atual, [campo]: valor };
+        if (campo === "estoque" && valor === "sem") proximo.ordem = ordemEfetiva(proximo);
+        return proximo;
+      });
+      // Sem estoque a quantidade é sempre zero: mínima e máxima deixam de valer.
+      if (campo === "estoque" && valor === "sem") {
+        setTextoQuantidadeMinima("");
+        setTextoQuantidadeMaxima("");
+        setErros((atuais) => ({ ...atuais, quantidade: undefined }));
+      }
+    },
     opcoesEstoque: mostrarReposicao ? OPCOES_ESTOQUE : OPCOES_ESTOQUE.filter((opcao) => opcao.valor !== "reposicao"),
     opcoesCarrinho: OPCOES_CARRINHO,
-    opcoesOrdem: OPCOES_ORDEM,
+    opcoesOrdem:
+      rascunho.estoque === "sem"
+        ? OPCOES_ORDEM.filter((opcao) => opcao.valor !== "maior-estoque" && opcao.valor !== "menor-estoque")
+        : OPCOES_ORDEM,
     textoMinimo,
     textoMaximo,
     textoQuantidadeMinima,

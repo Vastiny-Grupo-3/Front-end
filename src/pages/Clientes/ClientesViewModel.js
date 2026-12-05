@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { contarComprasDoCliente } from "../../utils/estoque.js";
+import { contarComprasDoCliente, rotuloDoTipoCliente } from "../../utils/estoque.js";
 import { formatarId } from "../../utils/formatadores.js";
 import { useClientesModel } from "./ClientesModel.js";
 
@@ -58,7 +58,9 @@ export function useClientesViewModel() {
     }))
     .filter((cliente) => {
       if (!termo) return true;
-      return normalizar(`${formatarId(cliente.id)} ${cliente.id} ${cliente.nome} ${cliente.telefone}`).includes(termo);
+      return normalizar(
+        `${formatarId(cliente.id)} ${cliente.id} ${cliente.nome} ${cliente.telefone} ${rotuloDoTipoCliente(cliente.tipo)}`,
+      ).includes(termo);
     });
 
   return {
